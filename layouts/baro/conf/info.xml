@@ -1,0 +1,498 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<layout version="0.2">
+	<responsive>true</responsive>
+	<title xml:lang="ko">바로</title>
+	<title xml:lang="en">Baro</title>
+	<description xml:lang="ko">오픈마켓 앱 레이아웃입니다. 큰 검색창·전체 카테고리·장바구니 수량을 담은 머리, 모바일 하단 탭바, 라이트·다크 모드를 제공합니다. 커머스 모듈과 함께 쓰도록 만들었습니다.</description>
+	<description xml:lang="en">An open-market app layout with a large search header, full category menu, cart count, a mobile bottom tab bar and light and dark modes. Designed for the commerce module.</description>
+	<version>1.0.0</version>
+	<date>2026-09-29</date>
+	<author email_address="zittme-contact@zzan.me" link="https://zitt.me">
+		<name xml:lang="ko">zittme</name>
+		<name xml:lang="en">zittme</name>
+	</author>
+
+	<menus>
+		<menu name="gnb" maxdepth="1" default="true">
+			<title xml:lang="ko">상단 메뉴</title>
+			<title xml:lang="en">Main Menu</title>
+		</menu>
+		<menu name="footer_menu" maxdepth="1">
+			<title xml:lang="ko">바닥 메뉴</title>
+			<title xml:lang="en">Footer Menu</title>
+		</menu>
+	</menus>
+
+	<extra_vars>
+		<group>
+			<title xml:lang="ko">기본</title>
+			<title xml:lang="en">Basic</title>
+			<var name="logo_text" type="text">
+				<title xml:lang="ko">로고 글자</title>
+				<title xml:lang="en">Logo text</title>
+				<description xml:lang="ko">비워 두면 사이트 이름을 씁니다.</description>
+				<description xml:lang="en">Uses the site title when empty.</description>
+			</var>
+			<var name="logo_image" type="image">
+				<title xml:lang="ko">로고 이미지</title>
+				<title xml:lang="en">Logo image</title>
+			</var>
+			<var name="color_scheme" type="select" default="auto">
+				<title xml:lang="ko">색상 모드</title>
+				<title xml:lang="en">Color mode</title>
+				<options value="auto"><title xml:lang="ko">방문자 선택 (기기 설정 따름)</title><title xml:lang="en">Visitor choice (follows device)</title></options>
+				<options value="light"><title xml:lang="ko">라이트 고정</title><title xml:lang="en">Always light</title></options>
+				<options value="dark"><title xml:lang="ko">다크 고정</title><title xml:lang="en">Always dark</title></options>
+			</var>
+			<var name="shop_mid" type="text">
+				<title xml:lang="ko">커머스 mid</title>
+				<title xml:lang="en">Commerce mid</title>
+				<description xml:lang="ko">검색·카테고리·장바구니 연결에 씁니다. 비워 두면 첫 커머스 모듈을 씁니다.</description>
+				<description xml:lang="en">Used for search, categories and cart links. Uses the first commerce module when empty.</description>
+			</var>
+			<var name="hot_keywords" type="text">
+				<title xml:lang="ko">인기 검색어</title>
+				<title xml:lang="en">Popular keywords</title>
+				<description xml:lang="ko">쉼표로 구분합니다. 검색창을 누르면 보입니다.</description>
+				<description xml:lang="en">Separate with commas. Shown when the search box is focused.</description>
+			</var>
+			<var name="address_label" type="text">
+				<title xml:lang="ko">배송지 안내 문구</title>
+				<title xml:lang="en">Delivery area label</title>
+				<description xml:lang="ko">머리의 배송지 자리에 보이는 문구입니다. 비우면 숨깁니다.</description>
+				<description xml:lang="en">Shown in the delivery-area slot of the header. Hidden when empty.</description>
+			</var>
+			<var name="logo_icon" type="image">
+				<title xml:lang="ko">로고 아이콘</title>
+				<title xml:lang="en">Logo icon</title>
+				<description xml:lang="ko">글자 로고 앞의 번개 아이콘만 이미지로 바꿉니다. 로고 이미지를 쓰면 쓰이지 않습니다.</description>
+				<description xml:lang="en">Replaces only the bolt icon in front of the text logo. Not used when a logo image is set.</description>
+			</var>
+			<var name="logo_icon_show" type="select" default="Y">
+				<title xml:lang="ko">로고 아이콘 표시</title>
+				<title xml:lang="en">Show logo icon</title>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title></options>
+			</var>
+			<var name="brand_color" type="text">
+				<title xml:lang="ko">포인트 색상</title>
+				<title xml:lang="en">Accent color</title>
+				<description xml:lang="ko">예: #e8590c. 비우면 기본 파란색을 씁니다.</description>
+				<description xml:lang="en">Example: #e8590c. Uses the default blue when empty.</description>
+			</var>
+			<var name="show_shop_manage" type="select" default="N">
+				<title xml:lang="ko">쇼핑 관리 버튼</title>
+				<title xml:lang="en">Shop management button</title>
+				<description xml:lang="ko">관리자에게만 보이는 쇼핑 관리 콘솔 바로가기입니다.</description>
+				<description xml:lang="en">A shortcut to the shop console, visible to administrators only.</description>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title></options>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title></options>
+			</var>
+			<var name="show_lang" type="select" default="N">
+				<title xml:lang="ko">언어 변경 버튼</title>
+				<title xml:lang="en">Language switcher</title>
+				<description xml:lang="ko">사이트에서 사용하도록 선택된 언어를 머리에 펼침 메뉴로 보여 줍니다. 모바일에서는 바닥에 언어 선택이 나옵니다.</description>
+				<description xml:lang="en">Shows the languages enabled for the site as a header dropdown. On mobile, a language picker appears in the footer.</description>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title></options>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title></options>
+			</var>
+			<var name="mo_head_cart" type="select" default="">
+				<title xml:lang="ko">모바일 머리 장바구니 아이콘</title>
+				<title xml:lang="en">Mobile header cart icon</title>
+				<description xml:lang="ko">모바일 머리 오른쪽 장바구니 아이콘입니다. 바닥 메뉴에도 장바구니가 있으므로 숨기거나, 그 자리에 알림 벨(알림 센터 모듈 필요, 읽지 않은 알림 수 표시)을 넣을 수 있습니다.</description>
+				<description xml:lang="en">The cart icon at the top right on mobile. Since the bottom bar also has a cart, you can hide it or show a notification bell there instead (needs the notification center module; shows the unread count).</description>
+				<options value=""><title xml:lang="ko">장바구니 (기본)</title><title xml:lang="en">Cart (default)</title></options>
+				<options value="bell"><title xml:lang="ko">알림 벨</title><title xml:lang="en">Notification bell</title></options>
+				<options value="none"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title></options>
+			</var>
+		</group>
+		<group>
+			<title xml:lang="ko">쇼핑몰 홈</title>
+			<title xml:lang="en">Shop home</title>
+			<title xml:lang="ja">ショップホーム</title>
+			<title xml:lang="vi">Trang chủ cửa hàng</title>
+			<title xml:lang="es">Inicio de la tienda</title>
+			<title xml:lang="zh-TW">商店首頁</title>
+			<var name="home_deal" type="select" default="N">
+				<title xml:lang="ko">오늘의 특가</title>
+				<title xml:lang="en">Today's deals</title>
+				<title xml:lang="ja">今日の特価</title>
+				<title xml:lang="vi">Ưu đãi hôm nay</title>
+				<title xml:lang="es">Ofertas de hoy</title>
+				<title xml:lang="zh-TW">今日特價</title>
+				<description xml:lang="ko">진행 중인 타임세일이 없을 때 할인 중인 상품을 모아 자정까지 남은 시간과 함께 보여 줍니다. 타임세일이 있으면 타임세일이 먼저 나옵니다.</description>
+				<description xml:lang="en">When no time sale is running, shows discounted items with a countdown to midnight. A running time sale always comes first.</description>
+				<description xml:lang="ja">開催中のタイムセールがないとき、割引中の商品を深夜0時までの残り時間とともに表示します。タイムセールがあればそちらが優先されます。</description>
+				<description xml:lang="vi">Khi không có flash sale đang diễn ra, hiển thị các sản phẩm đang giảm giá kèm đồng hồ đếm ngược đến nửa đêm. Flash sale đang diễn ra luôn được ưu tiên.</description>
+				<description xml:lang="es">Si no hay una oferta relámpago activa, muestra los productos con descuento y una cuenta atrás hasta medianoche. Una oferta relámpago activa siempre tiene prioridad.</description>
+				<description xml:lang="zh-TW">沒有進行中的限時特賣時，集中顯示折扣中的商品並倒數至午夜。有限時特賣時優先顯示限時特賣。</description>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+			</var>
+			<var name="home_brands" type="select" default="N">
+				<title xml:lang="ko">브랜드 띠</title>
+				<title xml:lang="en">Brand strip</title>
+				<title xml:lang="ja">ブランド帯</title>
+				<title xml:lang="vi">Dải thương hiệu</title>
+				<title xml:lang="es">Franja de marcas</title>
+				<title xml:lang="zh-TW">品牌列</title>
+				<description xml:lang="ko">커머스에 등록하고 숨기지 않은 브랜드를 홈에 한 줄로 보여 줍니다. 로고가 없으면 이름을 씁니다.</description>
+				<description xml:lang="en">Shows the visible brands registered in commerce in one row on the home page. Uses the name when there is no logo.</description>
+				<description xml:lang="ja">コマースに登録された表示中のブランドをホームに一列で表示します。ロゴがなければ名前を表示します。</description>
+				<description xml:lang="vi">Hiển thị các thương hiệu đang hiện đã đăng ký trong cửa hàng thành một hàng trên trang chủ. Dùng tên khi không có logo.</description>
+				<description xml:lang="es">Muestra en una fila de la página de inicio las marcas visibles registradas en la tienda. Usa el nombre si no hay logotipo.</description>
+				<description xml:lang="zh-TW">在首頁以一列顯示商城中已登錄且未隱藏的品牌。沒有標誌時顯示名稱。</description>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+			</var>
+			<var name="home_pc_count" type="select" default="">
+				<title xml:lang="ko">상품 섹션 노출 개수 (PC)</title>
+				<title xml:lang="en">Items per section (desktop)</title>
+				<title xml:lang="ja">セクションあたりの表示数（PC）</title>
+				<title xml:lang="vi">Số sản phẩm mỗi mục (máy tính)</title>
+				<title xml:lang="es">Productos por sección (escritorio)</title>
+				<title xml:lang="zh-TW">每區商品顯示數（電腦）</title>
+				<description xml:lang="ko">추천·신상품·할인 섹션에 보여 줄 상품 수입니다. 기본은 추천·신상품 12개, 할인 6개입니다. "커머스 설정 그대로"를 고르면 커머스 설정의 섹션당 노출 개수만큼 나옵니다.</description>
+				<description xml:lang="en">Number of items in the recommended, new and sale sections. Default is 12 for recommended and new, 6 for sale. "Follow commerce setting" shows as many as the per-section count in commerce settings.</description>
+				<description xml:lang="ja">おすすめ・新着・セールのセクションに表示する商品数です。既定はおすすめ・新着12件、セール6件です。「コマース設定どおり」を選ぶとコマース設定のセクションあたり表示数だけ表示します。</description>
+				<description xml:lang="vi">Số sản phẩm trong các mục đề xuất, hàng mới và giảm giá. Mặc định 12 cho đề xuất và hàng mới, 6 cho giảm giá. "Theo cài đặt cửa hàng" hiển thị đúng số sản phẩm mỗi mục trong cài đặt cửa hàng.</description>
+				<description xml:lang="es">Cantidad de productos en las secciones de recomendados, novedades y ofertas. Por defecto 12 en recomendados y novedades, 6 en ofertas. "Según la tienda" muestra la cantidad por sección definida en la configuración de la tienda.</description>
+				<description xml:lang="zh-TW">推薦、新品、特價區要顯示的商品數。預設推薦與新品 12 件、特價 6 件。選擇「依商城設定」時，依商城設定的每區顯示數顯示。</description>
+				<options value=""><title xml:lang="ko">기본</title><title xml:lang="en">Default</title><title xml:lang="ja">既定</title><title xml:lang="vi">Mặc định</title><title xml:lang="es">Predeterminado</title><title xml:lang="zh-TW">預設</title></options>
+				<options value="shop"><title xml:lang="ko">커머스 설정 그대로</title><title xml:lang="en">Follow commerce setting</title><title xml:lang="ja">コマース設定どおり</title><title xml:lang="vi">Theo cài đặt cửa hàng</title><title xml:lang="es">Según la tienda</title><title xml:lang="zh-TW">依商城設定</title></options>
+				<options value="6"><title xml:lang="ko">6</title><title xml:lang="en">6</title><title xml:lang="ja">6</title><title xml:lang="vi">6</title><title xml:lang="es">6</title><title xml:lang="zh-TW">6</title></options>
+				<options value="12"><title xml:lang="ko">12</title><title xml:lang="en">12</title><title xml:lang="ja">12</title><title xml:lang="vi">12</title><title xml:lang="es">12</title><title xml:lang="zh-TW">12</title></options>
+				<options value="18"><title xml:lang="ko">18</title><title xml:lang="en">18</title><title xml:lang="ja">18</title><title xml:lang="vi">18</title><title xml:lang="es">18</title><title xml:lang="zh-TW">18</title></options>
+				<options value="24"><title xml:lang="ko">24</title><title xml:lang="en">24</title><title xml:lang="ja">24</title><title xml:lang="vi">24</title><title xml:lang="es">24</title><title xml:lang="zh-TW">24</title></options>
+			</var>
+			<var name="home_mo_count" type="select" default="">
+				<title xml:lang="ko">상품 섹션 노출 개수 (모바일)</title>
+				<title xml:lang="en">Items per section (mobile)</title>
+				<title xml:lang="ja">セクションあたりの表示数（モバイル）</title>
+				<title xml:lang="vi">Số sản phẩm mỗi mục (di động)</title>
+				<title xml:lang="es">Productos por sección (móvil)</title>
+				<title xml:lang="zh-TW">每區商品顯示數（行動裝置）</title>
+				<description xml:lang="ko">좁은 화면에서 섹션마다 보여 줄 상품 수입니다. 기본은 6개입니다. PC 노출 개수보다 많이 나오지는 않습니다.</description>
+				<description xml:lang="en">Number of items per section on narrow screens. Default is 6. It never exceeds the desktop count.</description>
+				<description xml:lang="ja">狭い画面でセクションごとに表示する商品数です。既定は6件です。PCの表示数を超えることはありません。</description>
+				<description xml:lang="vi">Số sản phẩm mỗi mục trên màn hình hẹp. Mặc định 6. Không vượt quá số trên máy tính.</description>
+				<description xml:lang="es">Cantidad de productos por sección en pantallas estrechas. Por defecto 6. Nunca supera la cantidad de escritorio.</description>
+				<description xml:lang="zh-TW">窄螢幕上每區顯示的商品數。預設 6 件。不會超過電腦的顯示數。</description>
+				<options value=""><title xml:lang="ko">기본</title><title xml:lang="en">Default</title><title xml:lang="ja">既定</title><title xml:lang="vi">Mặc định</title><title xml:lang="es">Predeterminado</title><title xml:lang="zh-TW">預設</title></options>
+				<options value="shop"><title xml:lang="ko">PC와 같게</title><title xml:lang="en">Same as desktop</title><title xml:lang="ja">PCと同じ</title><title xml:lang="vi">Giống máy tính</title><title xml:lang="es">Igual que escritorio</title><title xml:lang="zh-TW">與電腦相同</title></options>
+				<options value="4"><title xml:lang="ko">4</title><title xml:lang="en">4</title><title xml:lang="ja">4</title><title xml:lang="vi">4</title><title xml:lang="es">4</title><title xml:lang="zh-TW">4</title></options>
+				<options value="8"><title xml:lang="ko">8</title><title xml:lang="en">8</title><title xml:lang="ja">8</title><title xml:lang="vi">8</title><title xml:lang="es">8</title><title xml:lang="zh-TW">8</title></options>
+				<options value="10"><title xml:lang="ko">10</title><title xml:lang="en">10</title><title xml:lang="ja">10</title><title xml:lang="vi">10</title><title xml:lang="es">10</title><title xml:lang="zh-TW">10</title></options>
+				<options value="12"><title xml:lang="ko">12</title><title xml:lang="en">12</title><title xml:lang="ja">12</title><title xml:lang="vi">12</title><title xml:lang="es">12</title><title xml:lang="zh-TW">12</title></options>
+				<options value="18"><title xml:lang="ko">18</title><title xml:lang="en">18</title><title xml:lang="ja">18</title><title xml:lang="vi">18</title><title xml:lang="es">18</title><title xml:lang="zh-TW">18</title></options>
+				<options value="24"><title xml:lang="ko">24</title><title xml:lang="en">24</title><title xml:lang="ja">24</title><title xml:lang="vi">24</title><title xml:lang="es">24</title><title xml:lang="zh-TW">24</title></options>
+			</var>
+			<var name="home_banner_height" type="select" default="">
+				<title xml:lang="ko">메인 배너 높이</title>
+				<title xml:lang="en">Main banner height</title>
+				<title xml:lang="ja">メインバナーの高さ</title>
+				<title xml:lang="vi">Chiều cao banner chính</title>
+				<title xml:lang="es">Altura del banner principal</title>
+				<title xml:lang="zh-TW">主橫幅高度</title>
+				<description xml:lang="ko">쇼핑몰 홈 맨 위 배너의 높이입니다. 모바일에서는 이 높이의 약 70%로 줄어듭니다.</description>
+				<description xml:lang="en">Height of the top banner on the shop home. On mobile it shrinks to about 70% of this height.</description>
+				<description xml:lang="ja">ショップホーム最上部のバナーの高さです。モバイルではこの高さの約70%になります。</description>
+				<description xml:lang="vi">Chiều cao banner trên cùng của trang chủ cửa hàng. Trên di động sẽ thu nhỏ còn khoảng 70%.</description>
+				<description xml:lang="es">Altura del banner superior del inicio de la tienda. En móvil se reduce a cerca del 70 % de esta altura.</description>
+				<description xml:lang="zh-TW">商店首頁最上方橫幅的高度。行動裝置上會縮小為此高度的約 70%。</description>
+				<options value=""><title xml:lang="ko">기본 (280px)</title><title xml:lang="en">Default (280px)</title><title xml:lang="ja">標準 (280px)</title><title xml:lang="vi">Mặc định (280px)</title><title xml:lang="es">Predeterminado (280px)</title><title xml:lang="zh-TW">預設 (280px)</title></options>
+				<options value="360"><title xml:lang="ko">360px</title><title xml:lang="en">360px</title><title xml:lang="ja">360px</title><title xml:lang="vi">360px</title><title xml:lang="es">360px</title><title xml:lang="zh-TW">360px</title></options>
+				<options value="440"><title xml:lang="ko">440px</title><title xml:lang="en">440px</title><title xml:lang="ja">440px</title><title xml:lang="vi">440px</title><title xml:lang="es">440px</title><title xml:lang="zh-TW">440px</title></options>
+				<options value="520"><title xml:lang="ko">520px</title><title xml:lang="en">520px</title><title xml:lang="ja">520px</title><title xml:lang="vi">520px</title><title xml:lang="es">520px</title><title xml:lang="zh-TW">520px</title></options>
+			</var>
+			<var name="home_banner_effect" type="select" default="">
+				<title xml:lang="ko">메인 배너 넘김 효과</title>
+				<title xml:lang="en">Main banner transition</title>
+				<title xml:lang="ja">メインバナーの切り替え効果</title>
+				<title xml:lang="vi">Hiệu ứng chuyển banner chính</title>
+				<title xml:lang="es">Transición del banner principal</title>
+				<title xml:lang="zh-TW">主橫幅切換效果</title>
+				<description xml:lang="ko">배너가 2개 이상일 때 넘어가는 방식입니다. 슬라이딩은 옆으로 밀려 넘어가고 마지막 다음에 처음으로 끊김 없이 이어집니다. 손가락으로 밀어 넘길 수도 있습니다.</description>
+				<description xml:lang="en">How banners change when there are two or more. Sliding moves them sideways and loops from the last back to the first without a jump. Banners can also be swiped.</description>
+				<description xml:lang="ja">バナーが2つ以上あるときの切り替え方です。スライドは横に流れ、最後の次は途切れずに最初へ戻ります。指でスワイプもできます。</description>
+				<description xml:lang="vi">Cách chuyển khi có từ 2 banner. Trượt sẽ đẩy sang ngang và quay vòng từ banner cuối về đầu liền mạch. Có thể vuốt để chuyển.</description>
+				<description xml:lang="es">Cómo cambian los banners cuando hay dos o más. Deslizar los mueve de lado y vuelve del último al primero sin saltos. También se pueden deslizar con el dedo.</description>
+				<description xml:lang="zh-TW">有兩個以上橫幅時的切換方式。滑動會橫向推移，最後一張之後無縫回到第一張，也可以用手指滑動。</description>
+				<options value=""><title xml:lang="ko">페이드 (기본)</title><title xml:lang="en">Fade (default)</title><title xml:lang="ja">フェード（既定）</title><title xml:lang="vi">Mờ dần (mặc định)</title><title xml:lang="es">Fundido (predeterminado)</title><title xml:lang="zh-TW">淡入淡出（預設）</title></options>
+				<options value="slide"><title xml:lang="ko">슬라이딩</title><title xml:lang="en">Slide</title><title xml:lang="ja">スライド</title><title xml:lang="vi">Trượt</title><title xml:lang="es">Deslizar</title><title xml:lang="zh-TW">滑動</title></options>
+			</var>
+			<var name="home_banner_interval" type="text">
+				<title xml:lang="ko">메인 배너 넘김 간격(초)</title>
+				<title xml:lang="en">Main banner interval (seconds)</title>
+				<title xml:lang="ja">メインバナーの切り替え間隔（秒）</title>
+				<title xml:lang="vi">Khoảng chuyển banner chính (giây)</title>
+				<title xml:lang="es">Intervalo del banner principal (segundos)</title>
+				<title xml:lang="zh-TW">主橫幅切換間隔（秒）</title>
+				<description xml:lang="ko">2~30 사이 숫자를 적습니다. 비워 두면 5초입니다.</description>
+				<description xml:lang="en">A number from 2 to 30. Empty means 5 seconds.</description>
+				<description xml:lang="ja">2〜30の数字を入力します。空欄なら5秒です。</description>
+				<description xml:lang="vi">Số từ 2 đến 30. Để trống là 5 giây.</description>
+				<description xml:lang="es">Un número de 2 a 30. Vacío equivale a 5 segundos.</description>
+				<description xml:lang="zh-TW">填寫 2～30 的數字。留空為 5 秒。</description>
+			</var>
+			<var name="cat_icons" type="textarea">
+				<title xml:lang="ko">카테고리 아이콘 직접 지정</title>
+				<title xml:lang="en">Custom category icons</title>
+				<title xml:lang="ja">カテゴリアイコンの手動指定</title>
+				<title xml:lang="vi">Tự chọn biểu tượng danh mục</title>
+				<title xml:lang="es">Iconos de categoría personalizados</title>
+				<title xml:lang="zh-TW">自訂分類圖示</title>
+				<description xml:lang="ko">비워 두면 카테고리 이름으로 아이콘을 자동으로 고릅니다. 한 줄에 하나씩 "카테고리 번호 또는 이름 = 아이콘 이름 또는 이미지 주소"로 적습니다. 아이콘 이름: fruit, meat, kitchen, fashion, beauty, baby, pet, home, digital, sport, book, car, gift, music, grid. 예) 12 = music, Alimentos = kitchen, Papelería = /files/icons/pen.png</description>
+				<description xml:lang="en">Leave empty to pick icons automatically from category names. One per line: "category number or name = icon name or image URL". Icon names: fruit, meat, kitchen, fashion, beauty, baby, pet, home, digital, sport, book, car, gift, music, grid. e.g. 12 = music, Alimentos = kitchen, Papelería = /files/icons/pen.png</description>
+				<description xml:lang="ja">空欄ならカテゴリ名からアイコンを自動で選びます。1行に1つ「カテゴリ番号または名前 = アイコン名または画像URL」と書きます。アイコン名: fruit, meat, kitchen, fashion, beauty, baby, pet, home, digital, sport, book, car, gift, music, grid。例) 12 = music, Alimentos = kitchen, Papelería = /files/icons/pen.png</description>
+				<description xml:lang="vi">Để trống thì biểu tượng được chọn tự động theo tên danh mục. Mỗi dòng một mục: "số hoặc tên danh mục = tên biểu tượng hoặc địa chỉ ảnh". Tên biểu tượng: fruit, meat, kitchen, fashion, beauty, baby, pet, home, digital, sport, book, car, gift, music, grid. Ví dụ: 12 = music, Alimentos = kitchen, Papelería = /files/icons/pen.png</description>
+				<description xml:lang="es">Déjelo vacío para elegir el icono automáticamente según el nombre de la categoría. Una por línea: "número o nombre de categoría = nombre de icono o URL de imagen". Iconos: fruit, meat, kitchen, fashion, beauty, baby, pet, home, digital, sport, book, car, gift, music, grid. Ej.: 12 = music, Alimentos = kitchen, Papelería = /files/icons/pen.png</description>
+				<description xml:lang="zh-TW">留空時依分類名稱自動選擇圖示。每行一項：「分類編號或名稱 = 圖示名稱或圖片網址」。圖示名稱：fruit, meat, kitchen, fashion, beauty, baby, pet, home, digital, sport, book, car, gift, music, grid。例：12 = music, Alimentos = kitchen, Papelería = /files/icons/pen.png</description>
+			</var>
+			<var name="home_show_cats" type="select" default="Y">
+				<title xml:lang="ko">카테고리 아이콘 줄</title>
+				<title xml:lang="en">Category icon row</title>
+				<title xml:lang="ja">カテゴリアイコン列</title>
+				<title xml:lang="vi">Hàng biểu tượng danh mục</title>
+				<title xml:lang="es">Fila de iconos de categorías</title>
+				<title xml:lang="zh-TW">分類圖示列</title>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+			</var>
+			<var name="home_show_chips" type="select" default="Y">
+				<title xml:lang="ko">빠른 필터 줄</title>
+				<title xml:lang="en">Quick filter row</title>
+				<title xml:lang="ja">クイックフィルター列</title>
+				<title xml:lang="vi">Hàng bộ lọc nhanh</title>
+				<title xml:lang="es">Fila de filtros rápidos</title>
+				<title xml:lang="zh-TW">快速篩選列</title>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+			</var>
+			<var name="home_show_popular" type="select" default="Y">
+				<title xml:lang="ko">인기 상품 섹션</title>
+				<title xml:lang="en">Popular items section</title>
+				<title xml:lang="ja">人気商品セクション</title>
+				<title xml:lang="vi">Mục sản phẩm phổ biến</title>
+				<title xml:lang="es">Sección de productos populares</title>
+				<title xml:lang="zh-TW">熱門商品區</title>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+			</var>
+			<var name="home_show_promos" type="select" default="Y">
+				<title xml:lang="ko">기획전 섹션</title>
+				<title xml:lang="en">Promotions section</title>
+				<title xml:lang="ja">特集セクション</title>
+				<title xml:lang="vi">Mục chương trình khuyến mãi</title>
+				<title xml:lang="es">Sección de promociones</title>
+				<title xml:lang="zh-TW">企劃展區</title>
+				<description xml:lang="ko">홈 아래쪽 기획전 목록입니다. 맨 위 배너 옆 기획전 칸은 이 설정과 관계없이 나옵니다.</description>
+				<description xml:lang="en">The promotion list lower on the home page. The promotion tiles next to the top banner are not affected.</description>
+				<description xml:lang="ja">ホーム下部の特集一覧です。上部バナー横の特集枠はこの設定に関係なく表示されます。</description>
+				<description xml:lang="vi">Danh sách khuyến mãi ở phần dưới trang chủ. Ô khuyến mãi cạnh banner trên cùng không bị ảnh hưởng.</description>
+				<description xml:lang="es">La lista de promociones en la parte inferior del inicio. Los recuadros de promoción junto al banner superior no cambian.</description>
+				<description xml:lang="zh-TW">首頁下方的企劃展列表。最上方橫幅旁的企劃展格不受此設定影響。</description>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+			</var>
+			<var name="home_show_recent" type="select" default="Y">
+				<title xml:lang="ko">최근 본 상품 섹션</title>
+				<title xml:lang="en">Recently viewed section</title>
+				<title xml:lang="ja">最近見た商品セクション</title>
+				<title xml:lang="vi">Mục sản phẩm đã xem gần đây</title>
+				<title xml:lang="es">Sección de vistos recientemente</title>
+				<title xml:lang="zh-TW">最近瀏覽區</title>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+			</var>
+			<var name="home_mo_slide" type="select" default="">
+				<title xml:lang="ko">모바일 상품 섹션 보기 방식</title>
+				<title xml:lang="en">Mobile item section layout</title>
+				<title xml:lang="ja">モバイルの商品セクション表示</title>
+				<title xml:lang="vi">Kiểu hiển thị mục sản phẩm trên di động</title>
+				<title xml:lang="es">Diseño de secciones de productos en móvil</title>
+				<title xml:lang="zh-TW">行動裝置商品區顯示方式</title>
+				<description xml:lang="ko">좁은 화면에서 특가·추천·신상품·할인 섹션을 격자 대신 옆으로 밀어 보는 줄로 보여 줍니다. 홈 꾸미기의 진열 이미지 크기가 작게면 최근 본 상품과 같은 크기로 나옵니다. 모바일 노출 개수가 기본이면 PC 노출 개수만큼 담깁니다.</description>
+				<description xml:lang="en">On narrow screens, shows the deal, recommended, new and sale sections as rows you swipe sideways instead of a grid. With a small display image size the cards match the recently viewed items. If the mobile count is Default, the desktop count is used.</description>
+				<description xml:lang="ja">狭い画面で、特価・おすすめ・新着・セールのセクションをグリッドではなく横にスワイプする列で表示します。陳列画像サイズが小さいの場合は最近見た商品と同じ大きさになります。モバイル表示数が既定のときはPCの表示数だけ入ります。</description>
+				<description xml:lang="vi">Trên màn hình hẹp, hiển thị các mục ưu đãi, đề xuất, hàng mới và giảm giá thành hàng vuốt ngang thay vì lưới. Khi kích thước ảnh trưng bày là nhỏ, thẻ có cùng cỡ với sản phẩm đã xem gần đây. Nếu số trên di động là Mặc định thì dùng số của máy tính.</description>
+				<description xml:lang="es">En pantallas estrechas, muestra las secciones de ofertas, recomendados, novedades y descuentos como filas que deslizas de lado en lugar de una cuadrícula. Con imágenes pequeñas, las tarjetas tienen el tamaño de vistos recientemente. Si la cantidad en móvil es Predeterminado, se usa la de escritorio.</description>
+				<description xml:lang="zh-TW">在窄螢幕上，將特價、推薦、新品、折扣區改為可左右滑動的列，而非格狀。陳列圖片尺寸為小時，卡片與最近瀏覽商品同大小。行動裝置顯示數為預設時，使用電腦的顯示數。</description>
+				<options value=""><title xml:lang="ko">격자 (기본)</title><title xml:lang="en">Grid (default)</title><title xml:lang="ja">グリッド（既定）</title><title xml:lang="vi">Lưới (mặc định)</title><title xml:lang="es">Cuadrícula (predeterminado)</title><title xml:lang="zh-TW">格狀（預設）</title></options>
+				<options value="1"><title xml:lang="ko">가로 슬라이드 1줄</title><title xml:lang="en">Swipe, 1 row</title><title xml:lang="ja">横スライド 1列</title><title xml:lang="vi">Vuốt ngang, 1 hàng</title><title xml:lang="es">Deslizar, 1 fila</title><title xml:lang="zh-TW">橫向滑動 1 列</title></options>
+				<options value="2"><title xml:lang="ko">가로 슬라이드 2줄</title><title xml:lang="en">Swipe, 2 rows</title><title xml:lang="ja">横スライド 2列</title><title xml:lang="vi">Vuốt ngang, 2 hàng</title><title xml:lang="es">Deslizar, 2 filas</title><title xml:lang="zh-TW">橫向滑動 2 列</title></options>
+				<options value="3"><title xml:lang="ko">가로 슬라이드 3줄</title><title xml:lang="en">Swipe, 3 rows</title><title xml:lang="ja">横スライド 3列</title><title xml:lang="vi">Vuốt ngang, 3 hàng</title><title xml:lang="es">Deslizar, 3 filas</title><title xml:lang="zh-TW">橫向滑動 3 列</title></options>
+			</var>
+			<var name="hero_side_bg" type="select" default="">
+				<title xml:lang="ko">배너 옆 기획전 칸 배경</title>
+				<title xml:lang="en">Promotion tiles beside the banner</title>
+				<title xml:lang="ja">バナー横の特集枠の背景</title>
+				<title xml:lang="vi">Nền ô khuyến mãi cạnh banner</title>
+				<title xml:lang="es">Fondo de las promociones junto al banner</title>
+				<title xml:lang="zh-TW">橫幅旁企劃展格背景</title>
+				<description xml:lang="ko">맨 위 배너 오른쪽 기획전 두 칸의 배경입니다. "기획전 배너 이미지"를 고르면 커머스 기획전에 넣은 배너 이미지를 씁니다. 아래 배경 이미지를 넣은 칸은 그 이미지가 먼저입니다.</description>
+				<description xml:lang="en">Background of the two promotion tiles right of the top banner. "Promotion banner image" uses the banner image set on each commerce promotion. A tile with an image below always uses that image.</description>
+				<description xml:lang="ja">上部バナー右の特集2枠の背景です。「特集のバナー画像」を選ぶとコマースの特集に設定したバナー画像を使います。下の背景画像を設定した枠はその画像が優先されます。</description>
+				<description xml:lang="vi">Nền của hai ô khuyến mãi bên phải banner trên cùng. "Ảnh banner khuyến mãi" dùng ảnh banner đặt trong từng chương trình khuyến mãi. Ô có ảnh nền bên dưới luôn dùng ảnh đó.</description>
+				<description xml:lang="es">Fondo de los dos recuadros de promoción a la derecha del banner superior. "Imagen del banner de la promoción" usa la imagen de banner de cada promoción. Un recuadro con imagen de fondo abajo siempre usa esa imagen.</description>
+				<description xml:lang="zh-TW">最上方橫幅右側兩格企劃展的背景。選擇「企劃展橫幅圖片」時使用商城企劃展設定的橫幅圖片。下方設定了背景圖片的格優先使用該圖片。</description>
+				<options value=""><title xml:lang="ko">색 배경 (기본)</title><title xml:lang="en">Color (default)</title><title xml:lang="ja">色背景（既定）</title><title xml:lang="vi">Màu nền (mặc định)</title><title xml:lang="es">Color (predeterminado)</title><title xml:lang="zh-TW">色彩背景（預設）</title></options>
+				<options value="promo"><title xml:lang="ko">기획전 배너 이미지</title><title xml:lang="en">Promotion banner image</title><title xml:lang="ja">特集のバナー画像</title><title xml:lang="vi">Ảnh banner khuyến mãi</title><title xml:lang="es">Imagen del banner de la promoción</title><title xml:lang="zh-TW">企劃展橫幅圖片</title></options>
+			</var>
+			<var name="hero_side_img1" type="image">
+				<title xml:lang="ko">배너 옆 첫째 칸 배경 이미지</title>
+				<title xml:lang="en">First tile background image</title>
+				<title xml:lang="ja">1つ目の枠の背景画像</title>
+				<title xml:lang="vi">Ảnh nền ô thứ nhất</title>
+				<title xml:lang="es">Imagen de fondo del primer recuadro</title>
+				<title xml:lang="zh-TW">第一格背景圖片</title>
+			</var>
+			<var name="hero_side_img2" type="image">
+				<title xml:lang="ko">배너 옆 둘째 칸 배경 이미지</title>
+				<title xml:lang="en">Second tile background image</title>
+				<title xml:lang="ja">2つ目の枠の背景画像</title>
+				<title xml:lang="vi">Ảnh nền ô thứ hai</title>
+				<title xml:lang="es">Imagen de fondo del segundo recuadro</title>
+				<title xml:lang="zh-TW">第二格背景圖片</title>
+			</var>
+			<var name="home_show_hero_side" type="select" default="Y">
+				<title xml:lang="ko">배너 옆 기획전 칸</title>
+				<title xml:lang="en">Promotion tiles beside the banner</title>
+				<title xml:lang="ja">バナー横の特集枠</title>
+				<title xml:lang="vi">Ô khuyến mãi cạnh banner</title>
+				<title xml:lang="es">Promociones junto al banner</title>
+				<title xml:lang="zh-TW">橫幅旁企劃展格</title>
+				<description xml:lang="ko">맨 위 배너 오른쪽의 기획전 두 칸입니다. 숨기거나 보여 줄 기획전이 없으면 메인 배너가 가로 전체를 씁니다. 기획전에 바로가기 링크를 넣으면 칸을 눌렀을 때 그 주소로 가므로 배너 광고 칸으로도 쓸 수 있습니다(커머스 1.2.9 이상).</description>
+				<description xml:lang="en">The two promotion tiles right of the top banner. When hidden or when there is no promotion, the main banner uses the full width. A promotion with a shortcut link opens that address, so the tiles can also serve as banner ads (commerce 1.2.9 or later).</description>
+				<description xml:lang="ja">上部バナー右の特集2枠です。非表示にするか表示する特集がないと、メインバナーが横幅いっぱいになります。特集にリンク先を入れると枠を押したときにそのアドレスへ移動するので、バナー広告枠としても使えます（コマース 1.2.9 以上）。</description>
+				<description xml:lang="vi">Hai ô khuyến mãi bên phải banner trên cùng. Khi ẩn hoặc không có khuyến mãi, banner chính dùng toàn bộ chiều ngang. Khuyến mãi có liên kết nhanh sẽ mở địa chỉ đó, nên có thể dùng ô như banner quảng cáo (commerce 1.2.9 trở lên).</description>
+				<description xml:lang="es">Los dos recuadros de promoción a la derecha del banner superior. Si se ocultan o no hay promociones, el banner principal ocupa todo el ancho. Una promoción con enlace directo abre esa dirección, así que los recuadros sirven también como anuncios (commerce 1.2.9 o posterior).</description>
+				<description xml:lang="zh-TW">最上方橫幅右側的兩格企劃展。隱藏或沒有企劃展時，主橫幅會佔滿整個寬度。企劃展設定快捷連結後點擊會前往該網址，也能當作橫幅廣告格使用（商城 1.2.9 以上）。</description>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+			</var>
+			<var name="home_best_review" type="select" default="N">
+				<title xml:lang="ko">베스트 리뷰 상품 섹션</title>
+				<title xml:lang="en">Best reviewed items section</title>
+				<title xml:lang="ja">高評価レビュー商品セクション</title>
+				<title xml:lang="vi">Mục sản phẩm đánh giá cao</title>
+				<title xml:lang="es">Sección de productos mejor valorados</title>
+				<title xml:lang="zh-TW">高評價商品區</title>
+				<description xml:lang="ko">리뷰 별점 평균이 4점 이상인 상품을 별점이 높은 순으로 보여 줍니다. 커머스 1.2.9 이상이 필요합니다.</description>
+				<description xml:lang="en">Shows items whose average review rating is 4 or higher, highest first. Requires commerce 1.2.9 or later.</description>
+				<description xml:lang="ja">レビュー評価の平均が4以上の商品を評価の高い順に表示します。コマース 1.2.9 以上が必要です。</description>
+				<description xml:lang="vi">Hiển thị sản phẩm có điểm đánh giá trung bình từ 4 trở lên, cao nhất trước. Cần commerce 1.2.9 trở lên.</description>
+				<description xml:lang="es">Muestra los productos con valoración media de 4 o más, de mayor a menor. Requiere commerce 1.2.9 o posterior.</description>
+				<description xml:lang="zh-TW">顯示評價平均 4 分以上的商品，由高到低排列。需要商城 1.2.9 以上。</description>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+			</var>
+			<var name="home_cat_sections" type="textarea">
+				<title xml:lang="ko">카테고리 섹션</title>
+				<title xml:lang="en">Category sections</title>
+				<title xml:lang="ja">カテゴリーセクション</title>
+				<title xml:lang="vi">Mục theo danh mục</title>
+				<title xml:lang="es">Secciones por categoría</title>
+				<title xml:lang="zh-TW">分類區塊</title>
+				<description xml:lang="ko">한 줄에 카테고리 하나씩 적으면 그 카테고리(하위 포함)의 최근 등록 상품을 홈 섹션으로 보여 줍니다. 카테고리 이름이나 번호를 쓰고, "|" 뒤에 섹션 제목을 붙일 수 있습니다. 예: 건강식품 또는 153|이달의 건강식품. 비워 두면 나오지 않습니다. 커머스 1.2.9 이상이 필요합니다.</description>
+				<description xml:lang="en">One category per line shows the latest items of that category (including subcategories) as a home section. Write the category name or number, optionally followed by "|" and a section title. Example: Health food or 153|Health picks. Empty means none. Requires commerce 1.2.9 or later.</description>
+				<description xml:lang="ja">1行に1カテゴリーずつ書くと、そのカテゴリー（下位含む）の新着商品をホームのセクションとして表示します。カテゴリー名か番号を書き、「|」の後にセクション名を付けられます。例：健康食品 または 153|今月の健康食品。空欄なら表示しません。コマース 1.2.9 以上が必要です。</description>
+				<description xml:lang="vi">Mỗi dòng một danh mục sẽ hiển thị sản phẩm mới của danh mục đó (gồm danh mục con) thành một mục trên trang chủ. Ghi tên hoặc số danh mục, có thể thêm "|" và tiêu đề mục. Ví dụ: Thực phẩm chức năng hoặc 153|Gợi ý sức khỏe. Để trống thì không hiển thị. Cần commerce 1.2.9 trở lên.</description>
+				<description xml:lang="es">Una categoría por línea muestra los últimos productos de esa categoría (con subcategorías) como sección del inicio. Escribe el nombre o número de la categoría y, si quieres, "|" y un título. Ejemplo: Salud o 153|Lo mejor en salud. Vacío no muestra nada. Requiere commerce 1.2.9 o posterior.</description>
+				<description xml:lang="zh-TW">每行寫一個分類，即會在首頁以區塊顯示該分類（含子分類）的最新商品。填寫分類名稱或編號，可在「|」後加上區塊標題。例：保健食品 或 153|本月保健精選。留空則不顯示。需要商城 1.2.9 以上。</description>
+			</var>
+		</group>
+		<group>
+			<title xml:lang="ko">상품 상세</title>
+			<title xml:lang="en">Item page</title>
+			<title xml:lang="ja">商品詳細</title>
+			<title xml:lang="vi">Trang sản phẩm</title>
+			<title xml:lang="es">Página del producto</title>
+			<title xml:lang="zh-TW">商品詳情</title>
+			<var name="buy_info_show" type="select" default="N">
+				<title xml:lang="ko">구매 버튼 아래 안내</title>
+				<title xml:lang="en">Notes below the buy button</title>
+				<title xml:lang="ja">購入ボタン下の案内</title>
+				<title xml:lang="vi">Ghi chú dưới nút mua</title>
+				<title xml:lang="es">Avisos bajo el botón de compra</title>
+				<title xml:lang="zh-TW">購買按鈕下方說明</title>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+			</var>
+			<var name="buy_info" type="textarea">
+				<title xml:lang="ko">안내 항목</title>
+				<title xml:lang="en">Note items</title>
+				<title xml:lang="ja">案内項目</title>
+				<title xml:lang="vi">Các mục ghi chú</title>
+				<title xml:lang="es">Elementos del aviso</title>
+				<title xml:lang="zh-TW">說明項目</title>
+				<description xml:lang="ko">한 줄에 하나씩 "아이콘|제목|안내 문구"로 적습니다. 예) ship|배송|오늘 주문하면 내일 도착합니다. 아이콘: ship(배송) size(사이즈) return(교환·반품) box(포장) card(결제) clock(시간) gift(선물) info(안내). 언어별로 다르게 쓰려면 줄 앞에 [en] [ja] [vi] [es] [zh-TW] 처럼 언어 코드를 붙입니다. 지금 언어로 쓴 줄이 있으면 그 줄만, 없으면 언어 코드 없는 줄이 나옵니다. 다국어 코드($user_lang->…)도 쓸 수 있습니다.</description>
+				<description xml:lang="en">One item per line as "icon|title|text", e.g. ship|Delivery|Order today, arrives tomorrow. Icons: ship, size, return, box, card, clock, gift, info. To write per language, start a line with a language code such as [ko] [ja] [vi] [es] [zh-TW]. If there are lines for the current language only those show; otherwise lines without a code show. Multilingual codes ($user_lang->…) also work.</description>
+				<description xml:lang="ja">1行に1つずつ「アイコン|タイトル|案内文」で書きます。例）ship|配送|本日のご注文で明日お届け。アイコン：ship（配送）size（サイズ）return（交換・返品）box（梱包）card（決済）clock（時間）gift（ギフト）info（案内）。言語ごとに変えるには行頭に [ko] [en] [vi] [es] [zh-TW] のように言語コードを付けます。現在の言語の行があればその行だけ、なければコードのない行が表示されます。多言語コード（$user_lang->…）も使えます。</description>
+				<description xml:lang="vi">Mỗi dòng một mục theo dạng "biểu tượng|tiêu đề|nội dung", ví dụ: ship|Giao hàng|Đặt hôm nay, nhận ngày mai. Biểu tượng: ship, size, return, box, card, clock, gift, info. Để viết theo từng ngôn ngữ, thêm mã ngôn ngữ đầu dòng như [ko] [en] [ja] [es] [zh-TW]. Nếu có dòng cho ngôn ngữ hiện tại thì chỉ hiện các dòng đó, nếu không thì hiện các dòng không có mã. Cũng dùng được mã đa ngôn ngữ ($user_lang->…).</description>
+				<description xml:lang="es">Un elemento por línea como "icono|título|texto", por ejemplo ship|Envío|Pide hoy y recíbelo mañana. Iconos: ship, size, return, box, card, clock, gift, info. Para escribir por idioma, empieza la línea con un código como [ko] [en] [ja] [vi] [zh-TW]. Si hay líneas para el idioma actual solo se muestran esas; si no, se muestran las líneas sin código. También puedes usar códigos multilingües ($user_lang->…).</description>
+				<description xml:lang="zh-TW">每行一項，格式為「圖示|標題|說明」。例）ship|配送|今天下單明天到貨。圖示：ship（配送）size（尺寸）return（退換貨）box（包裝）card（付款）clock（時間）gift（禮物）info（說明）。若要依語言分別撰寫，請在行首加上 [ko] [en] [ja] [vi] [es] 等語言代碼。有目前語言的行時只顯示那些行，否則顯示沒有代碼的行。也可使用多語言代碼（$user_lang->…）。</description>
+			</var>
+			<var name="item_share" type="select" default="N">
+				<title xml:lang="ko">공유 버튼</title>
+				<title xml:lang="en">Share button</title>
+				<title xml:lang="ja">共有ボタン</title>
+				<title xml:lang="vi">Nút chia sẻ</title>
+				<title xml:lang="es">Botón de compartir</title>
+				<title xml:lang="zh-TW">分享按鈕</title>
+				<description xml:lang="ko">상품 이름 오른쪽 위에 공유 버튼을 넣습니다. 누르면 페이스북·X·WhatsApp·LINE·주소 복사를 고르는 창이 뜨고, 휴대폰에서는 기기 공유 메뉴도 고를 수 있습니다.</description>
+				<description xml:lang="en">Adds a share button at the top right of the item name. It opens a window to share on Facebook, X, WhatsApp, LINE or copy the address; phones can also use the device share menu.</description>
+				<description xml:lang="ja">商品名の右上に共有ボタンを置きます。Facebook・X・WhatsApp・LINE・アドレスのコピーを選べる窓が開き、スマートフォンでは端末の共有メニューも使えます。</description>
+				<description xml:lang="vi">Thêm nút chia sẻ ở góc trên bên phải tên sản phẩm. Cửa sổ mở ra cho phép chia sẻ qua Facebook, X, WhatsApp, LINE hoặc sao chép địa chỉ; trên điện thoại có thể dùng menu chia sẻ của thiết bị.</description>
+				<description xml:lang="es">Añade un botón de compartir arriba a la derecha del nombre del producto. Abre una ventana para compartir en Facebook, X, WhatsApp, LINE o copiar la dirección; en el móvil también se puede usar el menú de compartir del dispositivo.</description>
+				<description xml:lang="zh-TW">在商品名稱右上方加入分享按鈕。點擊後可選擇 Facebook、X、WhatsApp、LINE 或複製網址，手機上也能使用裝置的分享選單。</description>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+			</var>
+		</group>
+		<group>
+			<title xml:lang="ko">멤버십 띠</title>
+			<title xml:lang="en">Membership band</title>
+			<var name="club_title" type="text">
+				<title xml:lang="ko">멤버십 이름</title>
+				<title xml:lang="en">Membership name</title>
+				<description xml:lang="ko">비워 두면 띠를 숨깁니다.</description>
+				<description xml:lang="en">Hidden when empty.</description>
+			</var>
+			<var name="club_text" type="text">
+				<title xml:lang="ko">한 줄 설명</title>
+				<title xml:lang="en">Tagline</title>
+			</var>
+			<var name="club_benefits" type="textarea">
+				<title xml:lang="ko">혜택</title>
+				<title xml:lang="en">Benefits</title>
+				<description xml:lang="ko">한 줄에 하나씩, 제목|설명 형식으로 적습니다.</description>
+				<description xml:lang="en">One per line, as title|description.</description>
+			</var>
+			<var name="club_url" type="text">
+				<title xml:lang="ko">버튼 링크</title>
+				<title xml:lang="en">Button link</title>
+			</var>
+			<var name="club_button" type="text">
+				<title xml:lang="ko">버튼 이름</title>
+				<title xml:lang="en">Button label</title>
+			</var>
+		</group>
+		<group>
+			<title xml:lang="ko">바닥</title>
+			<title xml:lang="en">Footer</title>
+			<var name="footer_info" type="textarea">
+				<title xml:lang="ko">사업자 정보</title>
+				<title xml:lang="en">Business info</title>
+				<description xml:lang="ko">한 줄에 하나씩 적습니다. 비워 두면 커머스 설정의 사업자 정보를 씁니다.</description>
+				<description xml:lang="en">One item per line. Uses the commerce business info when empty.</description>
+			</var>
+			<var name="footer_notice" type="textarea">
+				<title xml:lang="ko">중개자 고지</title>
+				<title xml:lang="en">Intermediary notice</title>
+				<description xml:lang="ko">비워 두면 오픈마켓 기본 고지를 보여 줍니다.</description>
+				<description xml:lang="en">Shows the default marketplace notice when empty.</description>
+			</var>
+		</group>
+	</extra_vars>
+</layout>

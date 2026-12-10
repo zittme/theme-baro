@@ -1,0 +1,32 @@
+<?php
+
+$lang->bl_login = 'Log in';
+$lang->bl_signup = 'Sign up';
+$lang->bl_logout = 'Log out';
+$lang->bl_my_info = 'My account';
+$lang->bl_seller_center = 'Seller Center';
+$lang->bl_seller_apply = 'Become a seller';
+$lang->bl_admin = 'Admin';
+$lang->bl_category = 'Categories';
+$lang->bl_all_category = 'All categories';
+$lang->bl_search_ph = 'Search for products';
+$lang->bl_search = 'Search';
+$lang->bl_address = 'Deliver to';
+$lang->bl_my = 'My';
+$lang->bl_orders = 'Orders';
+$lang->bl_cart = 'Cart';
+$lang->bl_notify = 'Notifications';
+$lang->bl_home = 'Home';
+$lang->bl_hot = 'Hot';
+$lang->bl_popular_kw = 'Popular searches';
+$lang->bl_mode = 'Color mode';
+$lang->bl_mode_light = 'Light mode';
+$lang->bl_mode_dark = 'Dark mode';
+$lang->bl_notice = '%s is a marketplace intermediary. Sellers are responsible for the products, listings and transactions they provide.';
+$lang->bl_top = 'Back to top';
+$lang->bl_menu = 'Menu';
+$lang->bl_close = 'Close';
+$lang->bl_view_all = 'View all';
+$lang->bl_skip = 'Skip to content';
+$lang->bl_shop_manage = 'Shop console';
+$lang->bl_lang = 'Language';

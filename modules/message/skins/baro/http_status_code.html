@@ -1,0 +1,135 @@
+<!--// Zittme error page (404/500 등) — 반응형, 레이아웃 위를 덮는 풀스크린 -->
+{@$zm_base = \RX_BASEURL}
+<style>
+/* 코어에 번들된 Pretendard 를 쓴다. 설치 위치가 하위 디렉터리일 수 있어 기준 주소를 붙인다 */
+@font-face {
+	font-family: 'Pretendard';
+	src: url('{$zm_base}common/fonts/PretendardVariable.woff2') format('woff2-variations');
+	font-weight: 45 920;
+	font-style: normal;
+	font-display: swap;
+}
+.zm-error {
+	position: fixed;
+	inset: 0;
+	z-index: 9999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: #ffffff;
+	font-family: Pretendard, "Pretendard Variable", system-ui, sans-serif;
+	overflow: hidden;
+}
+.zm-error::before,
+.zm-error::after {
+	content: "";
+	position: absolute;
+	pointer-events: none;
+}
+.zm-error::before {
+	left: 0; right: 0; top: 0;
+	height: 6px;
+	background: #111111;
+}
+.zm-error::after {
+	left: 0; right: 0; bottom: 0;
+	height: 1px;
+	background: #e2e2e2;
+}
+.zm-error-inner {
+	position: relative;
+	z-index: 1;
+	max-width: 560px;
+	padding: 40px 24px;
+	text-align: center;
+}
+.zm-error-code {
+	margin: 0;
+	font-size: clamp(88px, 22vw, 150px);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -6px;
+	color: #111111;
+}
+.zm-error-title {
+	margin: 18px 0 10px;
+	font-size: 22px;
+	font-weight: 700;
+	color: #111111;
+}
+.zm-error-desc {
+	margin: 0 0 32px;
+	font-size: 15px;
+	line-height: 1.7;
+	color: #6b6b6b;
+	word-break: keep-all;
+}
+.zm-error-actions {
+	display: flex;
+	gap: 10px;
+	justify-content: center;
+	flex-wrap: wrap;
+}
+.zm-error-actions a,
+.zm-error-actions button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 132px;
+	height: 46px;
+	padding: 0 22px;
+	border-radius: 0;
+	font-family: inherit;
+	font-size: 14.5px;
+	font-weight: 700;
+	letter-spacing: .04em;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background .12s ease, color .12s ease, border-color .12s ease;
+}
+.zm-error-actions .zm-btn-primary {
+	border: 1px solid #111111;
+	background: #111111;
+	color: #fff;
+}
+.zm-error-actions .zm-btn-primary:hover { background: #000000; border-color: #000000; }
+.zm-error-actions .zm-btn-ghost {
+	border: 1px solid #d6d6d6;
+	background: #fff;
+	color: #4a4a4a;
+}
+.zm-error-actions .zm-btn-ghost:hover { border-color: #111111; color: #111111; }
+.zm-error-brand {
+	margin-top: 44px;
+	font-size: 12.5px;
+	color: #949494;
+	letter-spacing: .2px;
+}
+@media (max-width: 480px) {
+	.zm-error-inner { padding: 32px 20px; }
+	.zm-error-title { font-size: 19px; }
+	.zm-error-desc { font-size: 14px; }
+	.zm-error-actions a, .zm-error-actions button { min-width: 0; flex: 1 1 40%; }
+}
+</style>
+
+<section class="zm-error">
+	<div class="zm-error-inner">
+		<h1 class="zm-error-code">{$http_status_code}</h1>
+		<!--@if($http_status_code == 404)-->
+			<p class="zm-error-title">{$lang->zm_error_404_title}</p>
+			<p class="zm-error-desc">{$lang->zm_error_404_desc}</p>
+		<!--@elseif($http_status_code >= 500)-->
+			<p class="zm-error-title">{$lang->zm_error_500_title}</p>
+			<p class="zm-error-desc">{$lang->zm_error_500_desc}</p>
+		<!--@else-->
+			<p class="zm-error-title">{$http_status_message}</p>
+			<p class="zm-error-desc">{$lang->zm_error_generic_desc}</p>
+		<!--@end-->
+		<div class="zm-error-actions">
+			<button type="button" class="zm-btn-ghost" onclick="if (history.length > 1) { history.back(); } else { window.location.href = '{\RX_BASEURL}'; }">{$lang->zm_error_go_back}</button>
+			<a class="zm-btn-primary" href="{\RX_BASEURL}">{$lang->zm_error_go_home}</a>
+		</div>
+		<p class="zm-error-brand">{Context::getSiteTitle()}</p>
+	</div>
+</section>

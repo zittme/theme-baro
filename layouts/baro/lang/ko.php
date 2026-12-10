@@ -1,0 +1,32 @@
+<?php
+
+$lang->bl_login = '로그인';
+$lang->bl_signup = '회원가입';
+$lang->bl_logout = '로그아웃';
+$lang->bl_my_info = '내 정보';
+$lang->bl_seller_center = '판매자센터';
+$lang->bl_seller_apply = '입점 신청';
+$lang->bl_admin = '관리자';
+$lang->bl_category = '카테고리';
+$lang->bl_all_category = '전체 카테고리';
+$lang->bl_search_ph = '찾고 싶은 상품을 검색하세요';
+$lang->bl_search = '검색';
+$lang->bl_address = '배송지';
+$lang->bl_my = '마이';
+$lang->bl_orders = '주문조회';
+$lang->bl_cart = '장바구니';
+$lang->bl_notify = '알림';
+$lang->bl_home = '홈';
+$lang->bl_hot = '인기';
+$lang->bl_popular_kw = '인기 검색어';
+$lang->bl_mode = '색상 모드';
+$lang->bl_mode_light = '라이트 모드';
+$lang->bl_mode_dark = '다크 모드';
+$lang->bl_notice = '%s는 통신판매중개자이며, 오픈마켓 판매자가 등록한 상품·거래 정보와 거래에 대한 책임은 각 판매자에게 있습니다.';
+$lang->bl_top = '맨 위로';
+$lang->bl_menu = '메뉴';
+$lang->bl_close = '닫기';
+$lang->bl_view_all = '전체 보기';
+$lang->bl_skip = '본문 바로가기';
+$lang->bl_shop_manage = '쇼핑 관리';
+$lang->bl_lang = '언어';

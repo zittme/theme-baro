@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<skin version="0.2">
+	<title xml:lang="ko">바로</title>
+	<title xml:lang="en">Baro</title>
+	<description xml:lang="ko">바로 테마의 회원 스킨입니다. 기본 회원 스킨의 구성을 그대로 쓰고 로그인·가입·내 정보를 테마 색에 맞췄습니다.</description>
+	<description xml:lang="en">Member skin of the Baro theme, keeping the default member structure with login, signup and account pages in the theme colors.</description>
+	<version>1.0.0</version>
+	<date>2026-09-29</date>
+	<author email_address="zittme-contact@zzan.me" link="https://zitt.me">
+		<name xml:lang="ko">zittme</name>
+		<name xml:lang="en">zittme</name>
+	</author>
+	<license>GPLv2</license>
+	<responsive>true</responsive>
+	<colorset>
+		<color name="white">
+			<title xml:lang="ko">기본</title>
+			<title xml:lang="en">Default</title>
+		</color>
+	</colorset>
+</skin>

@@ -1,0 +1,20 @@
+:root {
+	--zmc-bg: #f3f4f7; --zmc-side: #ffffff; --zmc-surface: #ffffff; --zmc-field: #ffffff; --zmc-hover: #eef0f5;
+	--zmc-ink: #14171f; --zmc-ink-2: #3d4452; --zmc-sub: #5f6778; --zmc-line: #e3e6ec; --zmc-line-strong: #cfd4de;
+	--zmc-brand: #1f52d6; --zmc-brand-ink: #1a48c2; --zmc-on-brand: #ffffff; --zmc-brand-soft: #eaf0ff; --zmc-mark: #1f52d6;
+	--zmc-ok: #137a3a; --zmc-ok-soft: #e5f6ec; --zmc-warn: #8f5b00; --zmc-warn-soft: #fff3d6; --zmc-bad: #b4161f; --zmc-bad-soft: #fdeaea;
+	--zmc-r: 10px; --zmc-r-sm: 8px;
+	--zmc-font: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+.zmc-shop i { border-radius: 9px; }
+.zmc-nav > div { border-top: 0; background: transparent; }
+.zmc-nav > div:has(> p) > a:first-of-type { border-top: 0; }
+.zmc-nav a { margin: 1px 0; border-bottom: 0; border-radius: 8px; background: transparent; }
+.zmc-nav a:hover { background: var(--zmc-hover); }
+.zmc-nav a.is-active { background: var(--zmc-brand-soft); color: #173e9f; box-shadow: none; }
+.zmc-nav a em { background: #d21c2b; color: #ffffff; }
+.rsva .rsva-btn-primary:hover { filter: none; background: #163fa9 !important; border-color: #163fa9; }
+.rsva .rsva-table tbody tr:hover td { background: #f5f6f9; }
+.rsva .rsva-card b { font-variant-numeric: tabular-nums; }
+.rsva input:focus, .rsva select:focus, .rsva textarea:focus { box-shadow: 0 0 0 3px rgba(31, 82, 214, .2); }
+.rsva .rsva-st { background: #eceef3; }

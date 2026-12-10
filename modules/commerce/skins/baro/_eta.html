@@ -1,0 +1,7 @@
+@version(2)
+@if (!empty($eta) && is_object($eta))
+<span class="b-etaline">
+	@if ($eta->type !== 'normal')<span class="b-bd is-{{ $eta->type }}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.1"/></svg>{{ $eta->badge }}</span>@endif
+	<span class="b-eta {{ $eta->type === 'normal' ? 'is-normal' : '' }}">{{ $eta->text }}</span>
+</span>
+@endif

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<skin version="0.2">
+	<title xml:lang="ko">바로</title>
+	<title xml:lang="en">Baro</title>
+	<description xml:lang="ko">오픈마켓 앱 테마 바로의 커머스 스킨입니다. 배송 유형 배지, 도착 예정일, 상세 필터, 최근 본 상품을 보여 줍니다.</description>
+	<description xml:lang="en">Commerce skin of the Baro open-market app theme, with delivery badges, arrival dates, detailed filters and recently viewed items.</description>
+	<version>1.0.0</version>
+	<date>2026-09-29</date>
+	<author email_address="zittme-contact@zzan.me" link="https://zitt.me">
+		<name xml:lang="ko">zittme</name>
+		<name xml:lang="en">zittme</name>
+	</author>
+	<responsive>true</responsive>
+</skin>

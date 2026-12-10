@@ -1,0 +1,149 @@
+@version(2)
+@load('css/shop.css')
+@load('css/baro.css')
+
+@php
+$bc_groups = [];
+$bc_blocked = [];
+if (!empty($cart->items))
+{
+	$bc_sm = \Zittme\Modules\Commerce\Models\Seller::class;
+	foreach ($bc_sm::groupEntries($cart->items) as $bc_ss => $bc_entries)
+	{
+		$bc_is_op = $bc_sm::isOperator((int)$bc_ss);
+		$bc_seller = $bc_is_op ? null : $bc_sm::get((int)$bc_ss);
+		$bc_free_over = $bc_is_op ? (int)($shop_config->free_ship_over ?? 0) : (int)($bc_seller->free_ship_over ?? 0);
+		$bc_listed = 0;
+		$bc_types = [];
+		foreach ($bc_entries as $bc_e)
+		{
+			$bc_listed += (int)($bc_e->unit_price_original ?? $bc_e->unit_price) * (int)$bc_e->qty;
+			if (!empty($bc_e->item->eta)) { $bc_types[$bc_e->item->eta->type] = $bc_e->item->eta; }
+		}
+		$bc_fee = $bc_sm::groupShipFee((int)$bc_ss, $bc_entries);
+		$bc_groups[] = (object)[
+			'name' => $bc_is_op ? ($lang->mk_direct ?? '') : (string)($bc_seller->shop_name ?? ''),
+			'url' => (!$bc_is_op && !empty($bc_entries[0]->item->seller_store_url)) ? $bc_entries[0]->item->seller_store_url : '',
+			'entries' => $bc_entries,
+			'fee' => $bc_fee,
+			'listed' => $bc_listed,
+			'free_over' => $bc_free_over,
+			'remain' => ($bc_fee > 0 && $bc_free_over > 0) ? max(0, $bc_free_over - $bc_listed) : 0,
+			'types' => $bc_types,
+		];
+	}
+	foreach ($cart->items as $bc_e) { if (!empty($bc_e->blocked)) { $bc_blocked[] = $bc_e; } }
+}
+$bc_fast = null;
+foreach ($cart->items ?? [] as $bc_e) { if (!empty($bc_e->item->eta) && $bc_e->item->eta->type !== 'normal' && empty($bc_e->blocked)) { $bc_fast = $bc_e->item->eta; break; } }
+@endphp
+
+<div class="shp b-shp b-cart">
+	@include('_currency')
+	<div class="b-list-top"><h1>{{ $lang->shop_cart }} @if (!empty($cart->items))<small>{{ count($cart->items) }}</small>@endif</h1></div>
+
+	@if (empty($cart->items))
+	<p class="b-empty">{{ $lang->shop_cart_empty }}</p>
+	<p class="b-center"><a class="b-btn is-line" href="{{ !empty($shop_continue_url) ? $shop_continue_url : getUrl('', 'mid', $mid, 'v', 'list') }}">{{ $lang->shop_back_list }}</a></p>
+	@else
+	<div class="b-cart-cols">
+		<div class="b-cart-main">
+			@if ($bc_fast && $bc_fast->left_text !== '')
+			<div class="b-shipnote"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span><b>{{ $bc_fast->text }}</b> · {{ $bc_fast->left_text }}</span></div>
+			@endif
+			@foreach (array_merge($bc_groups, count($bc_blocked) ? [(object)['name' => '', 'url' => '', 'entries' => $bc_blocked, 'fee' => 0, 'listed' => 0, 'free_over' => 0, 'remain' => 0, 'types' => [], 'blocked' => true]] : []) as $bg)
+			<section class="b-grp">
+				@if (empty($bg->blocked))
+				<div class="b-grp-h">
+					<b>@if ($bg->url !== '')<a href="{{ $bg->url }}">{{ $bg->name }}</a>@else{{ $bg->name }}@endif</b>
+					@foreach ($bg->types as $bg_t => $bg_eta)
+					@if ($bg_t !== 'normal')<span class="b-bd is-{{ $bg_t }}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.1"/></svg>{{ $bg_eta->badge }}</span>@endif
+					@endforeach
+				</div>
+				@endif
+				@foreach ($bg->entries as $entry)
+				@php $bc_url = !empty($entry->item->item_url) ? $entry->item->item_url : getUrl('', 'mid', $mid, 'act', 'dispCommerceItem', 'item_srl', $entry->item->item_srl); @endphp
+				<div class="b-ln {{ $entry->blocked ? 'is-blocked' : '' }}">
+					<a class="b-ln-thumb" href="{{ $bc_url }}" @if (!empty($entry->item->thumb)) style="background-image:url('{{ escape($entry->item->thumb) }}')" @endif aria-label="{{ $entry->item->item_name }}"></a>
+					<div class="b-ln-info">
+						<a class="b-ln-name" href="{{ $bc_url }}">{{ $entry->item->item_name }}</a>
+						@if ($entry->option)<div class="b-ln-opt">{{ $entry->option->option_label }}</div>@endif
+						@if (!empty($entry->changed))<div class="b-warn">{{ $lang->shop_cart_changed }}</div>
+						@elseif ($entry->blocked)<div class="b-warn">{{ $lang->shop_cart_blocked }}</div>
+						@elseif (!empty($entry->item->eta))
+						@php $eta = $entry->item->eta; @endphp
+						@include('_eta')
+						@endif
+					</div>
+					<div class="b-ln-r">
+						@if (empty($entry->changed))
+						<form action="{{ getUrl('') }}" method="post" class="shp-cart-qty b-qty">
+							<input type="hidden" name="act" value="procCommerceCartUpdate" />
+							<input type="hidden" name="mid" value="{{ $mid }}" />
+							<input type="hidden" name="cart_srl" value="{{ $entry->cart_srl }}" />
+							<button type="button" class="shp-step" data-step="-1" aria-label="{{ $lang->shop_a11y_qty_down }}">&minus;</button>
+							<input class="shp-qty" type="number" name="qty" value="{{ $entry->qty }}" min="1" aria-label="{{ $lang->shop_qty ?? 'qty' }}" />
+							<button type="button" class="shp-step" data-step="1" aria-label="{{ $lang->shop_a11y_qty_up }}">+</button>
+						</form>
+						@endif
+						<strong>{{ shop_money($entry->subtotal) }}</strong>
+						<form action="{{ getUrl('') }}" method="post">
+							<input type="hidden" name="act" value="procCommerceCartDelete" />
+							<input type="hidden" name="mid" value="{{ $mid }}" />
+							<input type="hidden" name="cart_srl" value="{{ $entry->cart_srl }}" />
+							<button type="submit" class="b-x">{{ $lang->shop_delete }}</button>
+						</form>
+					</div>
+				</div>
+				@endforeach
+				@if (empty($bg->blocked))
+				<div class="b-grp-f">
+					<span>{{ $lang->shop_item_total }} {{ shop_money($bg->listed) }} + {{ $lang->shop_ship_fee }} {{ $bg->fee > 0 ? shop_money($bg->fee) : $lang->shop_ship_free }}</span>
+					@if ($bg->remain > 0)
+					<span class="b-remain">{{ sprintf($lang->cart_free_remain, shop_money($bg->remain)) }}</span>
+					@elseif ($bg->fee <= 0)
+					<span class="b-tag is-ok">{{ $lang->shop_ship_free }}</span>
+					@endif
+				</div>
+				@if ($bg->remain > 0)<div class="b-freebar" aria-hidden="true"><i style="width:{{ min(100, (int)round($bg->listed / max(1, $bg->free_over) * 100)) }}%"></i></div>@endif
+				@endif
+			</section>
+			@endforeach
+			<p><a class="b-more" href="{{ !empty($shop_continue_url) ? $shop_continue_url : getUrl('', 'mid', $mid, 'v', 'list') }}">{{ $lang->shop_back_list }} ›</a></p>
+		</div>
+		<aside class="b-sum">
+			<h3>{{ $lang->shop_order_estimate ?? '' }}</h3>
+			<dl>
+				<dt>{{ $lang->shop_item_total }}</dt><dd>{{ shop_money($cart->item_total) }}</dd>
+				<dt>{{ $lang->shop_ship_fee }}</dt><dd>{{ $ship_fee > 0 ? '+' . shop_money($ship_fee) : $lang->shop_ship_free }}</dd>
+			</dl>
+			<div class="b-sum-tot"><span>{{ $lang->shop_total }}</span><b>{{ shop_money($cart->item_total + $ship_fee) }}</b></div>
+			<a href="{{ getUrl('', 'mid', $mid, 'act', 'dispCommerceCheckout') }}" class="b-btn is-pri is-lg is-block">{{ $lang->shop_checkout }}</a>
+		</aside>
+	</div>
+	<div class="b-paybar">
+		<div><small>{{ $lang->shop_total }}</small><b>{{ shop_money($cart->item_total + $ship_fee) }}</b></div>
+		<a href="{{ getUrl('', 'mid', $mid, 'act', 'dispCommerceCheckout') }}" class="b-btn is-pri is-lg">{{ $lang->shop_checkout }}</a>
+	</div>
+	@endif
+
+	<script>
+	(function () {
+		document.querySelectorAll('.shp-cart-qty').forEach(function (form) {
+			var input = form.querySelector('.shp-qty');
+			form.querySelectorAll('.shp-step').forEach(function (btn) {
+				btn.addEventListener('click', function () {
+					var q = (parseInt(input.value, 10) || 1) + parseInt(btn.getAttribute('data-step'), 10);
+					if (q < 1) q = 1;
+					input.value = q;
+					form.submit();
+				});
+			});
+			input.addEventListener('change', function () {
+				if ((parseInt(input.value, 10) || 0) < 1) input.value = 1;
+				form.submit();
+			});
+		});
+	})();
+	</script>
+</div>

@@ -1,0 +1,511 @@
+@version(2)
+@load('css/shop.css')
+@load('css/baro.css')
+
+@php
+$bh_secs = [];
+foreach ($home_sections as $bh_s) { $bh_secs[$bh_s->key] = $bh_s; }
+$bh_tops = [];
+foreach ($shop_categories ?? [] as $bh_c) { if ((int)($bh_c->depth ?? 0) === 0) { $bh_tops[] = $bh_c; } }
+$bh_icons = [
+	'<path d="M12 7c-4-2-8 1-7 6s4 8 7 7c3 1 6-2 7-7s-3-8-7-6z"/><path d="M12 7c0-2 1-3.5 3-4"/>',
+	'<path d="M3 12c3-4.5 7-6 11-5 3 .8 5 3 6 5-1 2-3 4.2-6 5-4 1-8-.5-11-5zM20 12l2-3v6z"/>',
+	'<path d="M4 9h16v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM2 9h2M20 9h2M9 6c0-1 1-1 1-2M14 6c0-1 1-1 1-2"/>',
+	'<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3c-.5 1.8-2 3-4 3S8.5 4.8 8 3z"/>',
+	'<path d="M9 21V11h6v10zM10 11V6l4-2v7"/>',
+	'<circle cx="12" cy="12" r="8"/><path d="M9 11h.01M15 11h.01M9.5 15c1.4 1.2 3.6 1.2 5 0"/>',
+	'<circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="6.5" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M12 12c-3 0-5.5 3.5-5 6 .3 1.5 2 2 3 1.5 1.3-.6 2.7-.6 4 0 1 .5 2.7 0 3-1.5.5-2.5-2-6-5-6z"/>',
+	'<path d="M5 11V8a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v3M3 12a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM5 17v2M19 17v2"/>',
+	'<path d="M5 5h14v10H5zM2.5 19h19"/>',
+	'<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5c3 3 3 14 0 17M3.5 12h17"/>',
+	'<path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5C9 18 6 18 4 19zM12 6v13.5"/>',
+	'<path d="M4 16v-4l2-5h12l2 5v4zM4 16v2.5M20 16v2.5M4 12h16"/>',
+];
+$bh_icon_map = [
+	0 => ['과일', '채소', '농산', 'fruit', 'vegetable', 'フルーツ', '果物', '野菜', 'trái cây', 'rau', 'fruta', 'verdura', '水果', '蔬菜'],
+	1 => ['수산', '생선', '해산', '축산', '정육', '고기', 'fish', 'seafood', 'meat', '魚', '肉', 'hải sản', 'thịt', 'pescado', 'carne', '海鮮', '肉品'],
+	2 => ['주방', '냄비', '조리', '쌀', '잡곡', '식품', 'kitchen', 'cook', 'rice', 'food', 'aliment', 'alimento', 'キッチン', '食品', 'bếp', 'cocina', 'comida', '廚房', '食品'],
+	3 => ['의류', '패션', '옷', '잡화', 'fashion', 'cloth', 'apparel', 'ファッション', '衣類', 'thời trang', 'quần áo', 'moda', 'ropa', '服飾', '服裝'],
+	4 => ['뷰티', '화장', '스킨', 'beauty', 'cosmetic', 'skin', 'ビューティー', 'コスメ', 'làm đẹp', 'mỹ phẩm', 'belleza', '美妝', '美容'],
+	5 => ['유아', '출산', '아기', '키즈', '완구', '장난감', '취미', 'baby', 'kid', 'toy', 'hobb', 'juguete', 'おもちゃ', 'đồ chơi', '玩具', 'ベビー', 'キッズ', 'em bé', 'trẻ em', 'bebé', 'niños', '嬰兒', '兒童'],
+	6 => ['반려', '펫', 'pet', 'ペット', 'thú cưng', 'mascota', '寵物'],
+	7 => ['가구', '홈', '리빙', '인테리어', '생활', 'furniture', 'home', 'living', '家具', 'インテリア', 'nội thất', 'nhà', 'hogar', 'muebles', '居家', '家具'],
+	8 => ['디지털', '가전', '전자', '컴퓨터', 'digital', 'electronic', 'computer', 'デジタル', '家電', 'điện tử', 'electrónica', '數位', '家電'],
+	9 => ['스포츠', '레저', '캠핑', '운동', 'sport', 'outdoor', 'camping', 'fitness', 'スポーツ', 'thể thao', 'deporte', '運動', '戶外'],
+	10 => ['도서', '책', '문구', '사무', 'book', 'stationery', 'office', 'papel', 'oficina', 'libr', '文具', 'văn phòng', '本', '書籍', 'sách', 'libro', '書'],
+	11 => ['자동차', '차량', 'car', 'auto', '車', 'ô tô', 'coche', '汽車'],
+	12 => ['상품권', '선물', '기프트', 'gift', 'voucher', 'ギフト', 'quà', 'regalo', '禮品', '禮券'],
+	14 => ['k-pop', 'kpop', '케이팝', '음반', '음악', '엔터', 'music', 'album', 'entertain', 'música', 'musica', 'entreten', '音楽', 'アルバム', 'âm nhạc', '音樂', '專輯'],
+];
+$bh_icons[12] = '<path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7c-1.5-3-5-3.5-5-1.5S10 7 12 7zM12 7c1.5-3 5-3.5 5-1.5S14 7 12 7z"/>';
+$bh_icons[13] = '<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/>';
+$bh_icons[14] = '<path d="M9 18V6l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>';
+$bh_icon_names = ['fruit' => 0, 'meat' => 1, 'kitchen' => 2, 'fashion' => 3, 'beauty' => 4, 'baby' => 5, 'pet' => 6, 'home' => 7, 'digital' => 8, 'sport' => 9, 'book' => 10, 'car' => 11, 'gift' => 12, 'grid' => 13, 'music' => 14];
+$bh_lsrl = (int)($module_info->layout_srl ?? 0);
+if ($bh_lsrl === -1) { $bh_lsrl = (int)LayoutAdminModel::getInstance()->getSiteDefaultLayout('P'); }
+$bh_lay = $bh_lsrl > 0 ? LayoutModel::getInstance()->getLayout($bh_lsrl) : null;
+$bh_lay_vars = ($bh_lay && in_array((string)($bh_lay->layout ?? ''), ['baro', 'baro|@|baro'], true) && !empty($bh_lay->extra_var)) ? $bh_lay->extra_var : null;
+$bh_cat_icons_raw = $bh_lay_vars ? (string)($bh_lay_vars->cat_icons->value ?? '') : '';
+$bh_hero_h = $bh_lay_vars ? (int)($bh_lay_vars->home_banner_height->value ?? 0) : 0;
+$bh_hero_h = in_array($bh_hero_h, [360, 440, 520], true) ? $bh_hero_h : 0;
+$bh_top_icon = [];
+$bh_top_img = [];
+$bh_manual = [];
+foreach (preg_split('/\r\n|\r|\n/', (string)($bh_cat_icons_raw ?? '')) as $bh_line)
+{
+	$bh_eq = strpos($bh_line, '=');
+	if ($bh_eq === false) continue;
+	$bh_k = mb_strtolower(trim(substr($bh_line, 0, $bh_eq)));
+	$bh_v = trim(substr($bh_line, $bh_eq + 1));
+	if ($bh_k !== '' && $bh_v !== '') $bh_manual[$bh_k] = $bh_v;
+}
+foreach ($bh_tops as $bh_c)
+{
+	$bh_t = mb_strtolower(Context::replaceUserLang((string)$bh_c->title));
+	$bh_mv = $bh_manual[(string)$bh_c->category_srl] ?? ($bh_manual[$bh_t] ?? '');
+	if ($bh_mv !== '' && isset($bh_icon_names[mb_strtolower($bh_mv)]))
+	{
+		$bh_top_icon[$bh_c->category_srl] = $bh_icon_names[mb_strtolower($bh_mv)];
+		continue;
+	}
+	if ($bh_mv !== '' && preg_match('#^(https?://|/)[^\s"\'<>()]+$#i', $bh_mv))
+	{
+		$bh_top_img[$bh_c->category_srl] = $bh_mv;
+		$bh_top_icon[$bh_c->category_srl] = 13;
+		continue;
+	}
+	$bh_top_icon[$bh_c->category_srl] = 13;
+	foreach ($bh_icon_map as $bh_i => $bh_words)
+	{
+		foreach ($bh_words as $bh_w) { if (mb_strpos($bh_t, mb_strtolower($bh_w)) !== false) { $bh_top_icon[$bh_c->category_srl] = $bh_i; break 2; } }
+	}
+}
+$bh_ts = $bh_secs['timesale'] ?? null;
+$bh_ts_end = 0;
+$bh_ts_next = 0;
+$bh_ts_cls = class_exists('\Zittme\Modules\Commerce\Models\Timesale') && method_exists('\Zittme\Modules\Commerce\Models\Timesale', 'zone') && method_exists('\Zittme\Modules\Commerce\Models\Timesale', 'nextStart') && method_exists('\Zittme\Modules\Commerce\Models\Timesale', 'activeMap');
+if ($bh_ts) { foreach ($bh_ts->items as $bh_ti) { if (!empty($bh_ti->timesale->ends_at)) { $bh_ts_end = (int)$bh_ti->timesale->ends_at; break; } } }
+if ($bh_ts && $bh_ts_cls)
+{
+	foreach ($bh_ts->items as $bh_ti)
+	{
+		$bh_tr = $bh_ti->timesale ?? ($bh_ti->timesale_info ?? null);
+		if (!$bh_tr) continue;
+		$bh_tn = $bh_ts_end > 0 ? \Zittme\Modules\Commerce\Models\Timesale::nextStart($bh_tr, $bh_ts_end) : (int)($bh_tr->starts_at ?? 0);
+		if ($bh_tn > time() && ($bh_ts_next === 0 || $bh_tn < $bh_ts_next)) { $bh_ts_next = $bh_tn; }
+	}
+}
+$bh_promos = array_values($home_promotions ?? []);
+$bh_side = array_slice($bh_promos, 0, 2);
+$bh_popular = $bh_secs['popular'] ?? null;
+$bh_list = getUrl('', 'mid', $mid, 'v', 'list');
+
+$bh_opt_deal = $bh_lay_vars ? (string)($bh_lay_vars->home_deal->value ?? 'N') : 'N';
+$bh_opt_brands = $bh_lay_vars ? (string)($bh_lay_vars->home_brands->value ?? 'N') : 'N';
+$bh_pc_raw = $bh_lay_vars ? (string)($bh_lay_vars->home_pc_count->value ?? '') : '';
+$bh_mo_raw = $bh_lay_vars ? (string)($bh_lay_vars->home_mo_count->value ?? '') : '';
+$bh_lim_main = 12;
+$bh_lim_sale = 6;
+if ($bh_pc_raw === 'shop') { $bh_lim_main = 999; $bh_lim_sale = 999; }
+elseif (in_array($bh_pc_raw, ['6', '12', '18', '24'], true)) { $bh_lim_main = (int)$bh_pc_raw; $bh_lim_sale = (int)$bh_pc_raw; }
+$bh_mo_n = 6;
+if ($bh_mo_raw === 'shop') { $bh_mo_n = 0; }
+elseif (in_array($bh_mo_raw, ['4', '6', '8', '10', '12', '18', '24'], true)) { $bh_mo_n = (int)$bh_mo_raw; }
+$bh_lv = $bh_lay_vars ? get_object_vars($bh_lay_vars) : [];
+$bh_slide = (string)($bh_lv['home_mo_slide']->value ?? '');
+$bh_slide = in_array($bh_slide, ['1', '2', '3'], true) ? (int)$bh_slide : 0;
+if ($bh_slide && $bh_mo_raw === '') { $bh_mo_n = 0; }
+$bh_show = [];
+foreach (['cats', 'chips', 'popular', 'promos', 'recent'] as $bh_sk) { $bh_show[$bh_sk] = (string)($bh_lv['home_show_' . $bh_sk]->value ?? 'Y') !== 'N'; }
+$bh_side_mode = (string)($bh_lv['hero_side_bg']->value ?? '');
+$bh_side_bg = [];
+foreach ($bh_side as $bh_i => $bh_pm)
+{
+	$bh_img = trim((string)($bh_lv['hero_side_img' . ($bh_i + 1)]->value ?? ''));
+	if ($bh_img !== '' && preg_match('#^(https?://|/|\./)[^\s"\'<>()]+$#i', $bh_img)) { $bh_side_bg[$bh_i] = "background-image:url('" . $bh_img . "')"; }
+	elseif ($bh_side_mode === 'promo' && !empty($bh_pm->banner_data['bg_style'])) { $bh_side_bg[$bh_i] = (string)$bh_pm->banner_data['bg_style']; }
+}
+$bh_mo_css = "@media (max-width: 767px) { .b-home.is-mo-set .b-sec .b-grid .b-card:nth-child(n+7) { display: flex; }" . ($bh_mo_n > 0 ? " .b-home.is-mo-set .b-sec .b-grid .b-card:nth-child(n+" . ($bh_mo_n + 1) . ") { display: none; }" : "") . " }";
+$bh_txt_all = [
+	'ko' => ['deal' => '오늘의 특가', 'deal_left' => '오늘 남은 시간', 'starts' => '특가 시작까지', 'brands' => '브랜드'],
+	'en' => ['deal' => "Today's deals", 'deal_left' => 'Ends in', 'starts' => 'Deals start in', 'brands' => 'Brands'],
+	'ja' => ['deal' => '今日の特価', 'deal_left' => '本日残り', 'starts' => '特価開始まで', 'brands' => 'ブランド'],
+	'vi' => ['deal' => 'Ưu đãi hôm nay', 'deal_left' => 'Còn lại hôm nay', 'starts' => 'Bắt đầu sau', 'brands' => 'Thương hiệu'],
+	'es' => ['deal' => 'Ofertas de hoy', 'deal_left' => 'Termina en', 'starts' => 'Empieza en', 'brands' => 'Marcas'],
+	'zh-TW' => ['deal' => '今日特價', 'deal_left' => '今日剩餘', 'starts' => '特價開始倒數', 'brands' => '品牌'],
+];
+$bh_txt = $bh_txt_all[Context::getLangType()] ?? $bh_txt_all['en'];
+
+$bh_daily = [];
+$bh_daily_end = 0;
+$bh_daily_soon = false;
+if ($bh_opt_deal === 'Y' && !($bh_ts && count($bh_ts->items)))
+{
+	$bh_seen = [];
+	foreach ($bh_secs as $bh_s)
+	{
+		foreach ($bh_s->items as $bh_di)
+		{
+			$bh_dk = (int)$bh_di->item_srl;
+			if (isset($bh_seen[$bh_dk]) || ($bh_di->status ?? 'sale') !== 'sale' || !shop_item_on_sale($bh_di)) { continue; }
+			$bh_seen[$bh_dk] = true;
+			$bh_db = isset($bh_di->disp_price) ? (int)$bh_di->disp_price : (int)$bh_di->price;
+			$bh_dn = isset($bh_di->disp_sale_price) ? (int)$bh_di->disp_sale_price : (int)$bh_di->sale_price;
+			$bh_di->bh_off = $bh_db > 0 ? ($bh_db - $bh_dn) / $bh_db : 0;
+			$bh_daily[] = $bh_di;
+		}
+	}
+	usort($bh_daily, function ($a, $b) { return $b->bh_off <=> $a->bh_off; });
+	$bh_daily = array_slice($bh_daily, 0, 18);
+	if (count($bh_daily) > 6)
+	{
+		$bh_shift = ((int)date('z') * 6) % count($bh_daily);
+		$bh_daily = array_merge(array_slice($bh_daily, $bh_shift), array_slice($bh_daily, 0, $bh_shift));
+	}
+	$bh_daily = array_slice($bh_daily, 0, 6);
+	$bh_zone = $bh_ts_cls ? \Zittme\Modules\Commerce\Models\Timesale::zone() : new DateTimeZone(Rhymix\Framework\DateTime::getTimezoneForCurrentUser());
+	$bh_daily_end = (new DateTime('tomorrow', $bh_zone))->getTimestamp();
+	if ($bh_ts_cls && count($bh_daily))
+	{
+		foreach (\Zittme\Modules\Commerce\Models\Timesale::activeMap() as $bh_tr)
+		{
+			$bh_tn = (int)($bh_tr->starts_at ?? 0);
+			if ($bh_tn > time() && $bh_tn < $bh_daily_end) { $bh_daily_end = $bh_tn; $bh_daily_soon = true; }
+		}
+	}
+}
+
+$bh_brands = [];
+if ($bh_opt_brands === 'Y')
+{
+	$bh_bout = executeQueryArray('commerce.getBrandList', (object)['is_visible' => 'Y']);
+	foreach (($bh_bout->toBool() && is_array($bh_bout->data)) ? $bh_bout->data : [] as $bh_br)
+	{
+		$bh_brands[] = (object)[
+			'name' => Context::replaceUserLang((string)$bh_br->name),
+			'logo' => trim((string)($bh_br->logo ?? '')),
+			'url' => getUrl('', 'mid', $mid, 'v', 'list', 'brand', (string)($bh_br->slug ?? '') !== '' ? $bh_br->slug : $bh_br->brand_srl),
+		];
+	}
+	$bh_brands = array_slice($bh_brands, 0, 16);
+}
+
+if ((string)($bh_lv['home_show_hero_side']->value ?? 'Y') === 'N') { $bh_side = []; }
+$bh_has_link = method_exists('\Zittme\Modules\Commerce\Models\Promotion', 'linkOf');
+$bh_links = [];
+foreach ($bh_promos as $bh_pm)
+{
+	$bh_links[(int)$bh_pm->promo_srl] = $bh_has_link ? \Zittme\Modules\Commerce\Models\Promotion::linkOf($bh_pm, (string)$mid) : ['url' => getUrl('', 'mid', $mid, 'v', 'promo', 'p', $bh_pm->slug), 'blank' => false];
+}
+$bh_fx = (string)($bh_lv['home_banner_effect']->value ?? '') === 'slide' ? 'slide' : 'fade';
+$bh_iv = (int)trim((string)($bh_lv['home_banner_interval']->value ?? ''));
+$bh_iv = $bh_iv >= 2 && $bh_iv <= 30 ? $bh_iv : 5;
+
+$bh_hs_ok = class_exists('\Zittme\Modules\Commerce\Models\HomeSection');
+$bh_extra_n = $bh_lim_main === 999 ? 24 : $bh_lim_main;
+$bh_best = [];
+if ($bh_hs_ok && (string)($bh_lv['home_best_review']->value ?? 'N') === 'Y')
+{
+	$bh_best = \Zittme\Modules\Commerce\Models\HomeSection::bestReview($bh_extra_n, 4.0, (string)$mid);
+}
+$bh_best_txt = ['ko' => '베스트 리뷰 상품', 'en' => 'Best reviewed', 'ja' => '高評価レビュー商品', 'vi' => 'Sản phẩm đánh giá cao', 'es' => 'Mejor valorados', 'zh-TW' => '高評價商品'];
+$bh_best_title = $bh_best_txt[Context::getLangType()] ?? $bh_best_txt['en'];
+$bh_catsecs = [];
+if ($bh_hs_ok)
+{
+	foreach (preg_split('/\r\n|\r|\n/', (string)($bh_lv['home_cat_sections']->value ?? '')) as $bh_line)
+	{
+		$bh_parts = explode('|', $bh_line, 2);
+		$bh_csrl = \Zittme\Modules\Commerce\Models\HomeSection::findCategory((string)$bh_parts[0]);
+		if ($bh_csrl <= 0 || isset($bh_catsecs[$bh_csrl]) || count($bh_catsecs) >= 6) continue;
+		$bh_citems = \Zittme\Modules\Commerce\Models\HomeSection::category($bh_csrl, $bh_extra_n, (string)$mid);
+		if (!count($bh_citems)) continue;
+		$bh_ctitle = trim((string)($bh_parts[1] ?? ''));
+		$bh_catsecs[$bh_csrl] = (object)[
+			'title' => $bh_ctitle !== '' ? Context::replaceUserLang($bh_ctitle) : \Zittme\Modules\Commerce\Models\HomeSection::categoryTitle($bh_csrl),
+			'url' => getUrl('', 'mid', $mid, 'v', 'list', 'category', $bh_csrl),
+			'items' => $bh_citems,
+		];
+	}
+}
+@endphp
+
+@if ($bh_mo_n !== 6)
+<style>{!! $bh_mo_css !!}</style>
+@endif
+<div class="shp b-shp b-home {{ $bh_mo_n !== 6 ? 'is-mo-set' : '' }} {{ $bh_slide ? 'is-mo-slide' : '' }}" @if ($bh_slide) style="--b-slide-rows:{{ $bh_slide }}" @endif>
+	@if (count($home_banners) || count($bh_side))
+	<div class="b-hero {{ count($bh_side) ? '' : 'is-single' }}">
+		@if (count($home_banners))
+		<div class="b-hero-a {{ $bh_fx === 'slide' ? 'is-slide' : '' }}" id="bHero" data-b-interval="{{ $bh_iv }}" @if ($bh_hero_h) style="--b-hero-h:{{ $bh_hero_h }}px" @endif>
+			@foreach ($home_banners as $bh_bi => $bh_bn)
+			@php $bh_bn = (array)$bh_bn; @endphp
+			<a class="b-hero-item {{ $bh_bi === 0 ? 'is-on' : '' }}" href="{{ !empty($bh_bn['url']) ? escape($bh_bn['url']) : $bh_list }}" style="{{ $bh_bn['bg_style'] ?? '' }}" @if (($bh_bn['target'] ?? 'self') === 'blank') target="_blank" rel="noopener" @endif>
+				<span class="b-hero-copy {{ ($bh_bn['shadow'] ?? 'Y') === 'N' ? 'no-shadow' : '' }}" style="color:{{ $bh_bn['text_color'] ?? '#ffffff' }}">
+					@if (!empty($bh_bn['title']))<strong>{!! $bh_bn['title_html'] ?? escape($bh_bn['title']) !!}</strong>@endif
+					@if (!empty($bh_bn['text']))<span>{!! $bh_bn['text_html'] ?? escape($bh_bn['text']) !!}</span>@endif
+					<em>{{ $lang->shop_view_more }}</em>
+				</span>
+				@if (!empty($bh_bn['point_image']))<span class="b-hero-point" style="background-image:url('{{ escape($bh_bn['point_image']) }}')"></span>@endif
+			</a>
+			@endforeach
+			@if (count($home_banners) > 1)<span class="b-hero-count"><b data-b-hero-now>1</b> / {{ count($home_banners) }}</span>@endif
+		</div>
+		@endif
+		@if (count($bh_side))
+		<div class="b-hero-b">
+			@foreach ($bh_side as $bh_i => $bh_pm)
+			@php $bh_pl = $bh_links[(int)$bh_pm->promo_srl]; @endphp
+			<a class="b-hero-side is-{{ $bh_i }} {{ isset($bh_side_bg[$bh_i]) ? 'has-bg' : '' }}" @if (isset($bh_side_bg[$bh_i])) style="{{ $bh_side_bg[$bh_i] }}" @endif href="{{ $bh_pl['url'] }}" @if ($bh_pl['blank']) target="_blank" rel="noopener" @endif>
+				<small>{{ $lang->shop_promotions }}</small>
+				<b>{{ $bh_pm->title }}</b>
+				<span>{{ $bh_pm->end_date ? '~' . zdate($bh_pm->end_date, 'm.d') . ' · ' : '' }}{{ sprintf($lang->shop_item_count, $bh_pm->item_count) }}</span>
+			</a>
+			@endforeach
+		</div>
+		@endif
+	</div>
+	@endif
+
+	@if (count($bh_tops) && $bh_show['cats'])
+	<nav class="b-cats" aria-label="{{ $lang->shop_category ?? '' }}">
+		@foreach (array_slice($bh_tops, 0, 12) as $bh_ci => $bh_ct)
+		<a href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'category', $bh_ct->category_srl) }}"><i class="{{ isset($bh_top_img[$bh_ct->category_srl]) ? 'has-img' : '' }}">@if (isset($bh_top_img[$bh_ct->category_srl]))<img src="{{ $bh_top_img[$bh_ct->category_srl] }}" alt="" loading="lazy" />@else<svg viewBox="0 0 24 24" aria-hidden="true">{!! $bh_icons[$bh_top_icon[$bh_ct->category_srl] ?? 13] !!}</svg>@endif</i><span>{{ $bh_ct->title }}</span></a>
+		@endforeach
+	</nav>
+	@endif
+
+	@if ($bh_show['chips'])
+	<nav class="b-qchips">
+		<a class="b-chip is-on" href="{{ $bh_list }}">{{ $lang->shop_all_items }}</a>
+		@if (($shop_config->ship_types_enabled ?? 'Y') === 'Y')
+		@foreach (['fast', 'dawn', 'today'] as $bh_st)
+		<a class="b-chip" href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'ship', $bh_st) }}">{{ $lang->{'ship_type_' . $bh_st} }}</a>
+		@endforeach
+		@endif
+		<a class="b-chip" href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'benefit', 'free') }}">{{ $lang->benefit_free }}</a>
+		<a class="b-chip" href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'benefit', 'sale') }}">{{ $lang->benefit_sale }}</a>
+		<a class="b-chip" href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'rating', 4) }}">{{ sprintf($lang->rating_over, 4) }}</a>
+	</nav>
+	@endif
+
+	@if ($bh_ts && count($bh_ts->items))
+	<section class="b-deal">
+		<div class="b-deal-h">
+			<h2>{{ $bh_ts->title }}</h2>
+			@if ($bh_ts_end > 0)<span class="b-clock" data-ts-end="{{ $bh_ts_end }}" @if ($bh_ts_next > 0) data-ts-next="{{ $bh_ts_next }}" @endif><small data-ts-label>{{ $lang->ts_ends_in }}</small><b data-ts-clock></b></span>@elseif ($bh_ts_next > 0)<span class="b-clock is-soon" data-ts-end="{{ $bh_ts_next }}"><small>{{ $bh_txt['starts'] }}</small><b data-ts-clock></b></span>@endif
+			<a href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'f', 'timesale') }}">{{ $lang->shop_view_more }} ›</a>
+		</div>
+		<div class="b-grid b-grid-6 b-deal-grid">
+			@foreach (array_slice($bh_ts->items, 0, 6) as $it)
+			@include('_card')
+			@endforeach
+		</div>
+	</section>
+	@elseif (count($bh_daily))
+	<section class="b-deal is-daily">
+		<div class="b-deal-h">
+			<h2>{{ $bh_txt['deal'] }}</h2>
+			<span class="b-clock" data-b-deal-end="{{ $bh_daily_end }}"><small>{{ $bh_daily_soon ? $bh_txt['starts'] : $bh_txt['deal_left'] }}</small><b data-b-deal-clock>--:--:--</b></span>
+			<a href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'f', 'sale') }}">{{ $lang->shop_view_more }} ›</a>
+		</div>
+		<div class="b-grid b-grid-6 b-deal-grid">
+			@foreach ($bh_daily as $it)
+			@include('_card')
+			@endforeach
+		</div>
+	</section>
+	@endif
+
+	@if (count($bh_brands))
+	<section class="b-sec b-brands-sec">
+		<div class="b-sec-h"><h2>{{ $bh_txt['brands'] }}</h2></div>
+		<div class="b-brands">
+			@foreach ($bh_brands as $bh_br)
+			<a class="b-brand" href="{{ $bh_br->url }}">
+				@if ($bh_br->logo !== '')<img src="{{ $bh_br->logo }}" alt="{{ $bh_br->name }}" loading="lazy" />@else<span>{{ $bh_br->name }}</span>@endif
+			</a>
+			@endforeach
+		</div>
+	</section>
+	@endif
+
+	@foreach (['recommend', 'new'] as $bh_key)
+	@if (!empty($bh_secs[$bh_key]) && count($bh_secs[$bh_key]->items))
+	<section class="b-sec">
+		<div class="b-sec-h"><h2>{{ $bh_secs[$bh_key]->title }}</h2><a href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'f', $bh_key) }}">{{ $lang->shop_view_more }} ›</a></div>
+		<div class="b-grid b-grid-6">
+			@foreach (array_slice($bh_secs[$bh_key]->items, 0, $bh_lim_main) as $it)
+			@include('_card')
+			@endforeach
+		</div>
+	</section>
+	@endif
+	@endforeach
+
+	@if (count($bh_best))
+	<section class="b-sec b-best-review">
+		<div class="b-sec-h"><h2>{{ $bh_best_title }}</h2><a href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'rating', 4) }}">{{ $lang->shop_view_more }} ›</a></div>
+		<div class="b-grid b-grid-6">
+			@foreach ($bh_best as $it)
+			@include('_card')
+			@endforeach
+		</div>
+	</section>
+	@endif
+
+	@foreach ($bh_catsecs as $bh_cs)
+	<section class="b-sec b-cat-sec">
+		<div class="b-sec-h"><h2>{{ $bh_cs->title }}</h2><a href="{{ $bh_cs->url }}">{{ $lang->shop_view_more }} ›</a></div>
+		<div class="b-grid b-grid-6">
+			@foreach ($bh_cs->items as $it)
+			@include('_card')
+			@endforeach
+		</div>
+	</section>
+	@endforeach
+
+	@if ($bh_show['popular'] && $bh_popular && count($bh_popular->items))
+	<section class="b-sec">
+		<div class="b-sec-h"><h2>{{ $bh_popular->title }}</h2><a href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'sort', 'popular') }}">{{ $lang->shop_view_more }} ›</a></div>
+		<ol class="b-best">
+			@foreach (array_slice($bh_popular->items, 0, 8) as $bh_ri => $it)
+			<li>
+				<a href="{{ !empty($it->item_url) ? $it->item_url : getUrl('', 'mid', $mid, 'act', 'dispCommerceItem', 'item_srl', $it->item_srl) }}">
+					<b class="b-best-n">{{ $bh_ri + 1 }}</b>
+					<span class="b-best-t" @if (!empty($it->thumb)) style="background-image:url('{{ escape($it->thumb) }}')" @endif></span>
+					<span class="b-best-b">
+						<span class="b-card-name is-1">{{ $it->item_name }}</span>
+						<span class="b-card-price">
+							@if (shop_item_on_sale($it))
+							@php $bh_b = isset($it->disp_price) ? (int)$it->disp_price : (int)$it->price; $bh_n = isset($it->disp_sale_price) ? (int)$it->disp_sale_price : (int)$it->sale_price; @endphp
+							<em>{{ $bh_b > 0 ? (int)round(($bh_b - $bh_n) / $bh_b * 100) : 0 }}%</em><strong>{{ shop_item_price($it, 'sale') }}</strong>
+							@else
+							<strong>{{ shop_item_price($it, 'price') }}</strong>
+							@endif
+						</span>
+						<span class="b-card-tags">
+							@if (!empty($it->eta) && $it->eta->type !== 'normal')<span class="b-bd is-{{ $it->eta->type }}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.1"/></svg>{{ $it->eta->badge }}</span>@endif
+							@if (!empty($it->review_count))<span class="b-card-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.7 9.5l6.5-.7z"/></svg><b>{{ $it->rating_avg }}</b> ({{ number_format($it->review_count) }})</span>@endif
+						</span>
+					</span>
+				</a>
+			</li>
+			@endforeach
+		</ol>
+	</section>
+	@endif
+
+	@if ($bh_show['promos'] && count($bh_promos))
+	<section class="b-sec">
+		<div class="b-sec-h"><h2>{{ $lang->shop_promotions }}</h2></div>
+		<div class="b-promos">
+			@foreach ($bh_promos as $bh_pm)
+			@php $bh_pl = $bh_links[(int)$bh_pm->promo_srl]; @endphp
+			<a class="b-promo" href="{{ $bh_pl['url'] }}" @if ($bh_pl['blank']) target="_blank" rel="noopener" @endif style="{{ $bh_pm->banner_data['bg_style'] ?? '' }}">
+				<span class="{{ ($bh_pm->banner_data['shadow'] ?? 'Y') === 'N' ? 'no-shadow' : '' }}" style="color:{{ $bh_pm->banner_data['text_color'] ?? '#ffffff' }}">
+					<b>{{ $bh_pm->title }}</b>
+					@if (!empty($bh_pm->banner_data['text']))<small>{{ $bh_pm->banner_data['text'] }}</small>@endif
+					<small>{{ $bh_pm->start_date ? zdate($bh_pm->start_date, 'm.d') : '' }} ~ {{ $bh_pm->end_date ? zdate($bh_pm->end_date, 'm.d') : '' }} · {{ sprintf($lang->shop_item_count, $bh_pm->item_count) }}</small>
+				</span>
+			</a>
+			@endforeach
+		</div>
+	</section>
+	@endif
+
+	@if (!empty($bh_secs['sale']) && count($bh_secs['sale']->items))
+	<section class="b-sec">
+		<div class="b-sec-h"><h2>{{ $bh_secs['sale']->title }}</h2><a href="{{ getUrl('', 'mid', $mid, 'v', 'list', 'f', 'sale') }}">{{ $lang->shop_view_more }} ›</a></div>
+		<div class="b-grid b-grid-6">
+			@foreach (array_slice($bh_secs['sale']->items, 0, $bh_lim_sale) as $it)
+			@include('_card')
+			@endforeach
+		</div>
+	</section>
+	@endif
+
+	@if ($bh_show['recent'] && !empty($recent_items))
+	<section class="b-sec">
+		<div class="b-sec-h"><h2>{{ $lang->recent_items }}</h2></div>
+		<div class="b-rail">
+			@foreach ($recent_items as $it)
+			@include('_card')
+			@endforeach
+		</div>
+	</section>
+	@endif
+</div>
+@if ($bh_ts_end > 0 || $bh_ts_next > 0)
+<span hidden>{!! shop_timesale_badge($bh_ts->items[0]) !!}</span>
+@endif
+@if ($bh_daily_end > 0)
+<script>
+(function () {
+	var box = document.querySelector('[data-b-deal-end]');
+	if (!box) return;
+	var out = box.querySelector('[data-b-deal-clock]');
+	var end = +box.getAttribute('data-b-deal-end');
+	var skew = end - Math.floor(Date.now() / 1000) - {{ max(0, $bh_daily_end - time()) }};
+	function pad(n) { return (n < 10 ? '0' : '') + n; }
+	function tick() {
+		var s = Math.max(0, end - skew - Math.floor(Date.now() / 1000));
+		out.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60);
+	}
+	tick();
+	setInterval(tick, 1000);
+})();
+</script>
+@endif
+<script>
+(function () {
+	var wrap = document.getElementById('bHero');
+	if (!wrap) return;
+	var items = wrap.querySelectorAll('.b-hero-item');
+	var now = wrap.querySelector('[data-b-hero-now]');
+	if (items.length < 2) return;
+	var cur = 0, busy = false, timer = null;
+	var slide = wrap.classList.contains('is-slide');
+	var wait = Math.max(2, Math.min(30, +wrap.getAttribute('data-b-interval') || 5)) * 1000;
+	function go(dir) {
+		if (busy) return;
+		var prev = items[cur];
+		cur = (cur + dir + items.length) % items.length;
+		var next = items[cur];
+		if (now) now.textContent = cur + 1;
+		if (!slide) {
+			prev.classList.remove('is-on');
+			next.classList.add('is-on');
+			return;
+		}
+		busy = true;
+		next.classList.add('is-in');
+		if (dir < 0) next.classList.add('is-from-left');
+		void next.offsetWidth;
+		wrap.classList.add('is-moving');
+		prev.classList.remove('is-on');
+		prev.classList.add('is-out');
+		if (dir < 0) prev.classList.add('is-to-right');
+		next.classList.remove('is-from-left', 'is-in');
+		next.classList.add('is-on');
+		setTimeout(function () {
+			prev.classList.remove('is-out', 'is-to-right');
+			wrap.classList.remove('is-moving');
+			busy = false;
+		}, 650);
+	}
+	function start() { clearInterval(timer); timer = setInterval(function () { if (!document.hidden) go(1); }, wait); }
+	start();
+	if (slide) {
+		var sx = null, sy = 0, moved = false;
+		wrap.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false; }, { passive: true });
+		wrap.addEventListener('touchend', function (e) {
+			if (sx === null) return;
+			var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+			sx = null;
+			if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { moved = true; go(dx < 0 ? 1 : -1); start(); }
+		});
+		wrap.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } }, true);
+	}
+})();
+</script>

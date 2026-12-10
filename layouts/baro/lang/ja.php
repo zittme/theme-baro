@@ -1,0 +1,32 @@
+<?php
+
+$lang->bl_login = 'ログイン';
+$lang->bl_signup = '会員登録';
+$lang->bl_logout = 'ログアウト';
+$lang->bl_my_info = '会員情報';
+$lang->bl_seller_center = '販売者センター';
+$lang->bl_seller_apply = '出店申請';
+$lang->bl_admin = '管理者';
+$lang->bl_category = 'カテゴリー';
+$lang->bl_all_category = 'すべてのカテゴリー';
+$lang->bl_search_ph = 'お探しの商品を検索';
+$lang->bl_search = '検索';
+$lang->bl_address = 'お届け先';
+$lang->bl_my = 'マイ';
+$lang->bl_orders = '注文照会';
+$lang->bl_cart = 'カート';
+$lang->bl_notify = '通知';
+$lang->bl_home = 'ホーム';
+$lang->bl_hot = '人気';
+$lang->bl_popular_kw = '人気の検索ワード';
+$lang->bl_mode = 'カラーモード';
+$lang->bl_mode_light = 'ライトモード';
+$lang->bl_mode_dark = 'ダークモード';
+$lang->bl_notice = '%sは通信販売の仲介者であり、出店者が登録した商品・取引情報と取引の責任は各出店者にあります。';
+$lang->bl_top = 'トップへ';
+$lang->bl_menu = 'メニュー';
+$lang->bl_close = '閉じる';
+$lang->bl_view_all = 'すべて見る';
+$lang->bl_skip = '本文へ移動';
+$lang->bl_shop_manage = 'ショップ管理';
+$lang->bl_lang = '言語';

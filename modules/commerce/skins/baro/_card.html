@@ -1,0 +1,56 @@
+@version(2)
+@php
+$bc_url = !empty($it->item_url) ? $it->item_url : getUrl('', 'mid', $mid, 'act', 'dispCommerceItem', 'item_srl', $it->item_srl);
+$bc_off = 0;
+if (empty($it->grade_price) && shop_item_on_sale($it))
+{
+	$bc_base = isset($it->disp_price) ? (int)$it->disp_price : (int)($it->price ?? 0);
+	$bc_now = isset($it->disp_sale_price) ? (int)$it->disp_sale_price : (int)($it->sale_price ?? 0);
+	$bc_off = $bc_base > 0 ? (int)round(($bc_base - $bc_now) / $bc_base * 100) : 0;
+}
+$bc_free = ($it->ship_fee_type ?? '') === 'free';
+$bc_seller = (string)($it->card_seller ?? $it->seller_name ?? '');
+$bc_badges = [];
+foreach ($it->badge_list ?? [] as $bc_bg)
+{
+	$bc_badges[] = ['title' => (string)$bc_bg->title, 'style' => (!empty($bc_bg->bg_color) ? 'background:' . $bc_bg->bg_color . ';' : '') . (!empty($bc_bg->color) ? 'color:' . $bc_bg->color . ';' : '')];
+}
+$bc_has_badge = ($it->is_recommend ?? '') === 'Y' || ($it->is_new ?? '') === 'Y' || count($bc_badges) > 0;
+@endphp
+<a class="b-card" href="{{ $bc_url }}">
+	<span class="b-card-thumb" @if (!empty($it->thumb)) style="background-image:url('{{ escape($it->thumb) }}')" @endif>
+		@if (!empty($bc_rank))<span class="b-rank">{{ $bc_rank }}</span>@endif
+		@if ($it->status === 'soldout')<span class="b-soldout">{{ $lang->shop_soldout }}</span>@endif
+	</span>
+	@if ($bc_seller !== '')<span class="b-card-seller">{{ $bc_seller }}</span>@endif
+	@if ($bc_has_badge)
+	<span class="b-card-badges">
+		@if (($it->is_recommend ?? '') === 'Y')<span class="b-tag is-badge">{{ $lang->shop_badge_recommend }}</span>@endif
+		@foreach ($bc_badges as $bc_bg)
+		<span class="b-tag is-badge" @if ($bc_bg['style'] !== '') style="{{ $bc_bg['style'] }}" @endif>{{ $bc_bg['title'] }}</span>
+		@endforeach
+		@if (($it->is_new ?? '') === 'Y')<span class="b-tag is-badge">NEW</span>@endif
+	</span>
+	@endif
+	<span class="b-card-name">{{ $it->item_name }}</span>
+	<span class="b-card-price">
+		@if (!empty($it->grade_price))
+		<strong>{{ shop_item_price($it, 'grade') }}</strong><s>{{ shop_item_price($it, 'effective') }}</s>
+		@elseif ($bc_off > 0)
+		<em>{{ $bc_off }}%</em><strong>{{ shop_item_price($it, 'sale') }}</strong><s>{{ shop_item_price($it, 'price') }}</s>
+		@else
+		<strong>{{ shop_item_price($it, 'price') }}</strong>
+		@endif
+	</span>
+	@if (!empty($it->eta) || $bc_free)
+	<span class="b-card-tags">
+		@if (!empty($it->eta) && $it->eta->type !== 'normal')<span class="b-bd is-{{ $it->eta->type }}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.1"/></svg>{{ $it->eta->badge }}</span>@endif
+		@if ($bc_free)<span class="b-tag">{{ $lang->benefit_free }}</span>@endif
+	</span>
+	@endif
+	@if (!empty($it->eta))<span class="b-eta {{ $it->eta->type === 'normal' ? 'is-normal' : '' }}">{{ $it->eta->text }}</span>@endif
+	{!! shop_timesale_badge($it) !!}
+	@if (!empty($it->review_count))
+	<span class="b-card-rating"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.7 9.5l6.5-.7z"/></svg><b>{{ $it->rating_avg }}</b> ({{ number_format($it->review_count) }})</span>
+	@endif
+</a>

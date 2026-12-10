@@ -1,0 +1,32 @@
+<?php
+
+$lang->bl_login = 'Iniciar sesión';
+$lang->bl_signup = 'Registrarse';
+$lang->bl_logout = 'Cerrar sesión';
+$lang->bl_my_info = 'Mi cuenta';
+$lang->bl_seller_center = 'Centro de vendedores';
+$lang->bl_seller_apply = 'Vender aquí';
+$lang->bl_admin = 'Administración';
+$lang->bl_category = 'Categorías';
+$lang->bl_all_category = 'Todas las categorías';
+$lang->bl_search_ph = 'Busca productos';
+$lang->bl_search = 'Buscar';
+$lang->bl_address = 'Entregar en';
+$lang->bl_my = 'Mi';
+$lang->bl_orders = 'Pedidos';
+$lang->bl_cart = 'Carrito';
+$lang->bl_notify = 'Notificaciones';
+$lang->bl_home = 'Inicio';
+$lang->bl_hot = 'Popular';
+$lang->bl_popular_kw = 'Búsquedas populares';
+$lang->bl_mode = 'Modo de color';
+$lang->bl_mode_light = 'Modo claro';
+$lang->bl_mode_dark = 'Modo oscuro';
+$lang->bl_notice = '%s es un intermediario de mercado. Cada vendedor es responsable de sus productos, publicaciones y transacciones.';
+$lang->bl_top = 'Volver arriba';
+$lang->bl_menu = 'Menú';
+$lang->bl_close = 'Cerrar';
+$lang->bl_view_all = 'Ver todo';
+$lang->bl_skip = 'Ir al contenido';
+$lang->bl_shop_manage = 'Gestión de tienda';
+$lang->bl_lang = 'Idioma';

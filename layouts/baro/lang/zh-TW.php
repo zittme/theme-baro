@@ -1,0 +1,32 @@
+<?php
+
+$lang->bl_login = '登入';
+$lang->bl_signup = '註冊';
+$lang->bl_logout = '登出';
+$lang->bl_my_info = '我的資訊';
+$lang->bl_seller_center = '賣家中心';
+$lang->bl_seller_apply = '申請入駐';
+$lang->bl_admin = '管理員';
+$lang->bl_category = '分類';
+$lang->bl_all_category = '全部分類';
+$lang->bl_search_ph = '搜尋想要的商品';
+$lang->bl_search = '搜尋';
+$lang->bl_address = '配送至';
+$lang->bl_my = '我的';
+$lang->bl_orders = '訂單查詢';
+$lang->bl_cart = '購物車';
+$lang->bl_notify = '通知';
+$lang->bl_home = '首頁';
+$lang->bl_hot = '熱門';
+$lang->bl_popular_kw = '熱門搜尋';
+$lang->bl_mode = '色彩模式';
+$lang->bl_mode_light = '淺色模式';
+$lang->bl_mode_dark = '深色模式';
+$lang->bl_notice = '%s 是通訊銷售仲介，入駐賣家登錄的商品、交易資訊及交易責任由各賣家承擔。';
+$lang->bl_top = '回到頂端';
+$lang->bl_menu = '選單';
+$lang->bl_close = '關閉';
+$lang->bl_view_all = '查看全部';
+$lang->bl_skip = '跳到內容';
+$lang->bl_shop_manage = '商店管理';
+$lang->bl_lang = '語言';

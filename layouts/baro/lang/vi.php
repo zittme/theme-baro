@@ -1,0 +1,32 @@
+<?php
+
+$lang->bl_login = 'Đăng nhập';
+$lang->bl_signup = 'Đăng ký';
+$lang->bl_logout = 'Đăng xuất';
+$lang->bl_my_info = 'Tài khoản';
+$lang->bl_seller_center = 'Trung tâm người bán';
+$lang->bl_seller_apply = 'Đăng ký bán hàng';
+$lang->bl_admin = 'Quản trị';
+$lang->bl_category = 'Danh mục';
+$lang->bl_all_category = 'Tất cả danh mục';
+$lang->bl_search_ph = 'Tìm sản phẩm bạn cần';
+$lang->bl_search = 'Tìm kiếm';
+$lang->bl_address = 'Giao đến';
+$lang->bl_my = 'Của tôi';
+$lang->bl_orders = 'Đơn hàng';
+$lang->bl_cart = 'Giỏ hàng';
+$lang->bl_notify = 'Thông báo';
+$lang->bl_home = 'Trang chủ';
+$lang->bl_hot = 'Nổi bật';
+$lang->bl_popular_kw = 'Tìm kiếm phổ biến';
+$lang->bl_mode = 'Chế độ màu';
+$lang->bl_mode_light = 'Chế độ sáng';
+$lang->bl_mode_dark = 'Chế độ tối';
+$lang->bl_notice = '%s là bên trung gian thương mại điện tử. Người bán chịu trách nhiệm về sản phẩm, thông tin và giao dịch của mình.';
+$lang->bl_top = 'Lên đầu trang';
+$lang->bl_menu = 'Menu';
+$lang->bl_close = 'Đóng';
+$lang->bl_view_all = 'Xem tất cả';
+$lang->bl_skip = 'Bỏ qua đến nội dung';
+$lang->bl_shop_manage = 'Quản lý cửa hàng';
+$lang->bl_lang = 'Ngôn ngữ';

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<theme schema="1.0">
+	<title xml:lang="ko">바로</title>
+	<title xml:lang="en">Baro</title>
+	<title xml:lang="ja">Baro</title>
+	<title xml:lang="vi">Baro</title>
+	<title xml:lang="es">Baro</title>
+	<title xml:lang="zh-TW">Baro</title>
+	<description xml:lang="ko">여러 판매자가 입점하는 오픈마켓을 모바일 앱처럼 보여 주는 테마입니다. 큰 검색창과 카테고리, 바로도착·새벽도착·오늘도착 배지와 도착 예정일, 상세 필터, 최근 본 상품, 판매자 미니 상점을 갖췄고 하단 탭바와 다크 모드를 지원합니다.</description>
+	<description xml:lang="en">An open-marketplace theme that feels like a shopping app: a large search bar and categories, Express, Dawn and Same-day delivery badges with arrival dates, detailed filters, recently viewed items and seller mini stores, with a bottom tab bar and dark mode.</description>
+	<description xml:lang="ja">複数の販売者が出店するオープンマーケットをショッピングアプリのように見せるテーマです。大きな検索バーとカテゴリ、お急ぎ便・早朝便・当日便バッジと到着予定日、詳細フィルター、最近見た商品、販売者ミニショップを備え、下部タブバーとダークモードに対応します。</description>
+	<description xml:lang="vi">Giao diện chợ trực tuyến nhiều người bán mang cảm giác như ứng dụng mua sắm: ô tìm kiếm lớn, danh mục, huy hiệu giao nhanh, giao sáng sớm, giao trong ngày kèm ngày dự kiến nhận hàng, bộ lọc chi tiết, sản phẩm đã xem gần đây và cửa hàng mini của người bán, có thanh tab dưới cùng và chế độ tối.</description>
+	<description xml:lang="es">Un tema de marketplace con sensación de app de compras: gran barra de búsqueda y categorías, insignias de envío exprés, madrugada y mismo día con fecha estimada de llegada, filtros detallados, productos vistos recientemente y mini tiendas de vendedores, con barra de pestañas inferior y modo oscuro.</description>
+	<description xml:lang="zh-TW">讓多賣家開放市集看起來像購物 App 的主題：大型搜尋列與分類、快速到貨・凌晨到貨・當日到貨標章與預計到貨日、詳細篩選、最近瀏覽商品與賣家迷你商店，並支援底部分頁列與深色模式。</description>
+	<version>1.1.1</version>
+	<date>2026-12-10</date>
+	<author email_address="zittme-contact@zzan.me" link="https://zitt.me">zittme</author>
+	<license>GPLv2</license>
+
+	<components>
+		<component type="layout" name="baro" />
+		<component type="module-skin" target="commerce" name="baro" />
+		<component type="module-skin" target="member" name="baro" />
+		<component type="module-skin" target="board" name="baro" />
+		<component type="module-skin" target="reservation" name="baro" />
+		<component type="module-skin" target="zittme_pay" name="baro" />
+		<component type="module-skin" target="contact" name="baro" />
+		<component type="module-skin" target="kin" name="baro" />
+		<component type="module-skin" target="communication" name="baro" />
+		<component type="module-skin" target="message" name="baro" />
+		<component type="module-skin" target="ncenterlite" name="baro" />
+	</components>
+
+	<apply>
+		<layout name="baro" />
+		<skin module="commerce" name="baro" />
+		<skin module="member" name="baro" />
+		<skin module="board" name="baro" />
+		<skin module="reservation" name="baro" />
+		<skin module="zittme_pay" name="baro" />
+		<skin module="contact" name="baro" />
+		<skin module="kin" name="baro" />
+		<skin module="communication" name="baro" />
+		<skin module="message" name="baro" />
+		<skin module="ncenterlite" name="baro" />
+	</apply>
+</theme>

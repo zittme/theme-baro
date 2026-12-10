@@ -1,0 +1,219 @@
+@version(2)
+@load('css/shop.css')
+@load('css/baro.css')
+
+@php
+$bs_title = $lang->shop_all_items ?? '';
+$bs_filter = Context::get('current_filter') ?: '';
+if ($current_category)
+{
+	foreach ($shop_categories as $bs_tc)
+	{
+		if ((int)$bs_tc->category_srl === $current_category) { $bs_title = $bs_tc->title; break; }
+	}
+}
+elseif ($bs_filter === 'recommend') { $bs_title = $lang->shop_home_recommend; }
+elseif ($bs_filter === 'new') { $bs_title = $lang->shop_home_new; }
+elseif ($bs_filter === 'popular') { $bs_title = $lang->shop_home_popular; }
+elseif ($bs_filter === 'sale') { $bs_title = $lang->shop_home_sale; }
+elseif ($bs_filter === 'timesale') { $bs_title = $lang->benefit_timesale; }
+if (!empty($current_brand)) { $bs_title = $current_brand->name; }
+if (!empty($current_seller)) { $bs_title = $current_seller->shop_name; }
+$bs_seller_q = !empty($current_seller) ? $current_seller->seller_srl : '';
+$lf = $list_filters ?? (object)['ship' => [], 'sellers' => [], 'brands' => [], 'benefit' => [], 'rating' => 0, 'pmin' => '', 'pmax' => '', 'active' => 0];
+$fo = $filter_options ?? (object)['ship' => [], 'sellers' => [], 'brands' => []];
+$bs_base = ['mid' => $mid, 'v' => 'list', 'category' => $current_category ?: '', 'q' => $current_q, 'sort' => $current_sort === 'display' ? '' : $current_sort, 'f' => $bs_filter, 'seller' => $bs_seller_q,
+	'ship' => implode(',', $lf->ship), 'sellers' => implode(',', $lf->sellers), 'brands' => implode(',', $lf->brands), 'benefit' => implode(',', $lf->benefit), 'rating' => $lf->rating ?: '', 'pmin' => $lf->pmin, 'pmax' => $lf->pmax];
+$bs_url = function (array $change) use ($bs_base) {
+	$args = array_merge($bs_base, $change);
+	$flat = [''];
+	foreach ($args as $k => $v) { $flat[] = $k; $flat[] = $v; }
+	return getUrl(...$flat);
+};
+$bs_toggle = function (string $key, $value) use ($lf, $bs_url) {
+	$list = array_map('strval', (array)$lf->$key);
+	$value = (string)$value;
+	$list = in_array($value, $list, true) ? array_values(array_diff($list, [$value])) : array_merge($list, [$value]);
+	return ($bs_url)([$key => implode(',', $list), 'page' => '']);
+};
+$bs_sorts = ['display' => $lang->shop_sort_display, 'popular' => $lang->shop_sort_popular, 'price_low' => $lang->shop_sort_price_low, 'price_high' => $lang->shop_sort_price_high, 'review' => $lang->sort_review, 'new' => $lang->shop_sort_new];
+$bs_first_eta = null;
+foreach ($items ?? [] as $bs_it) { if (!empty($bs_it->eta) && $bs_it->eta->type !== 'normal' && $bs_it->eta->left > 0) { $bs_first_eta = $bs_it->eta; break; } }
+$bs_star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.7 9.5l6.5-.7z"/></svg>';
+@endphp
+
+<div class="shp b-shp b-list">
+	<nav class="b-crumb">
+		<a href="{{ getUrl('', 'mid', $mid) }}">{{ $lang->shop_home }}</a>
+		@if (!empty($current_category))
+		@foreach ($shop_categories as $bs_bc)
+		@if ((int)$bs_bc->category_srl === $current_category)<span>›</span><em>{{ $bs_bc->title }}</em>@endif
+		@endforeach
+		@endif
+	</nav>
+	<div class="b-list-top">
+		<h1>
+			@if ($current_q !== '')‘{{ $current_q }}’@else{{ $bs_title }}@endif
+			<small>{{ number_format(count($items ?? [])) }}@if (Context::get('page_navigation') && (int)Context::get('page_navigation')->total_count > count($items ?? [])) / {{ number_format((int)Context::get('page_navigation')->total_count) }}@endif</small>
+		</h1>
+	</div>
+
+	@if (!empty($current_seller))
+	<section class="b-seller-head">
+		<small>{{ $lang->mk_seller_shop }}</small>
+		<strong>{{ $current_seller->shop_name }}</strong>
+		@if (trim($current_seller->intro) !== '')<p>{!! nl2br(escape($current_seller->intro)) !!}</p>@endif
+	</section>
+	@endif
+
+	@php
+	$bs_tops = [];
+	foreach ($shop_categories as $bs_cc) { if ((int)($bs_cc->depth ?? 0) === 0) { $bs_tops[] = $bs_cc; } }
+	@endphp
+
+	<div class="b-list-cols">
+		<aside class="b-flt" id="bFilters" aria-label="{{ $lang->filter_title }}">
+			<div class="b-flt-h">
+				<b>{{ $lang->filter_title }}</b>
+				@if ($lf->active > 0)<a href="{{ ($bs_url)(['ship' => '', 'sellers' => '', 'brands' => '', 'benefit' => '', 'rating' => '', 'pmin' => '', 'pmax' => '', 'page' => '']) }}">{{ $lang->filter_reset }}</a>@endif
+				<button type="button" class="b-flt-close" data-b-flt-close aria-label="{{ $lang->cmd_close ?? 'close' }}">×</button>
+			</div>
+			@if (count($fo->ship))
+			<section>
+				<h3>{{ $lang->filter_ship }}</h3>
+				@foreach ($fo->ship as $bs_sk => $bs_sn)
+				<a class="b-ck {{ in_array($bs_sk, $lf->ship, true) ? 'is-on' : '' }}" href="{{ ($bs_toggle)('ship', $bs_sk) }}" rel="nofollow">
+					<i aria-hidden="true"></i>
+					@if ($bs_sk === 'normal'){{ $bs_sn }}@else<span class="b-bd is-{{ $bs_sk }}"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.6"/><path d="M6 3.4V6l1.8 1.1"/></svg>{{ $bs_sn }}</span>@endif
+				</a>
+				@endforeach
+			</section>
+			@endif
+			@if (count($bs_tops))
+			<section>
+				<h3>{{ $lang->shop_category ?? '' }}</h3>
+				@foreach ($bs_tops as $bs_ct)
+				<a class="b-ck is-radio {{ $current_category === (int)$bs_ct->category_srl ? 'is-on' : '' }}" href="{{ ($bs_url)(['category' => $current_category === (int)$bs_ct->category_srl ? '' : $bs_ct->category_srl, 'page' => '']) }}"><i aria-hidden="true"></i>{{ $bs_ct->title }}</a>
+				@endforeach
+			</section>
+			@endif
+			<section>
+				<h3>{{ $lang->filter_price }}</h3>
+				<form class="b-range" action="{{ getUrl('') }}" method="get">
+					@foreach ($bs_base as $bs_k => $bs_v)
+					@if (!in_array($bs_k, ['pmin', 'pmax'], true) && (string)$bs_v !== '')<input type="hidden" name="{{ $bs_k }}" value="{{ $bs_v }}" />@endif
+					@endforeach
+					<input type="number" name="pmin" min="0" value="{{ $lf->pmin }}" placeholder="0" aria-label="{{ $lang->filter_price }} min" />
+					<span>~</span>
+					<input type="number" name="pmax" min="0" value="{{ $lf->pmax }}" placeholder="∞" aria-label="{{ $lang->filter_price }} max" />
+					<button type="submit">{{ $lang->filter_apply }}</button>
+				</form>
+			</section>
+			@if (count($fo->sellers))
+			<section>
+				<h3>{{ $lang->filter_seller }}</h3>
+				@foreach (array_slice($fo->sellers, 0, 12, true) as $bs_ss => $bs_sn)
+				<a class="b-ck {{ in_array((int)$bs_ss, $lf->sellers, true) ? 'is-on' : '' }}" href="{{ ($bs_toggle)('sellers', $bs_ss) }}" rel="nofollow"><i aria-hidden="true"></i>{{ $bs_sn }}</a>
+				@endforeach
+			</section>
+			@endif
+			@if (count($fo->brands))
+			<section>
+				<h3>{{ $lang->filter_brand }}</h3>
+				@foreach (array_slice($fo->brands, 0, 12, true) as $bs_bs => $bs_bn)
+				<a class="b-ck {{ in_array((int)$bs_bs, $lf->brands, true) ? 'is-on' : '' }}" href="{{ ($bs_toggle)('brands', $bs_bs) }}" rel="nofollow"><i aria-hidden="true"></i>{{ $bs_bn }}</a>
+				@endforeach
+			</section>
+			@endif
+			<section>
+				<h3>{{ $lang->filter_rating }}</h3>
+				@foreach ([4, 3] as $bs_r)
+				<a class="b-ck is-radio {{ (int)$lf->rating === $bs_r ? 'is-on' : '' }}" href="{{ ($bs_url)(['rating' => (int)$lf->rating === $bs_r ? '' : $bs_r, 'page' => '']) }}" rel="nofollow"><i aria-hidden="true"></i><span class="b-stars">@for ($bs_si = 0; $bs_si < 5; $bs_si++)<span class="{{ $bs_si < $bs_r ? '' : 'is-off' }}">{!! $bs_star !!}</span>@endfor</span>{{ sprintf($lang->rating_over, $bs_r) }}</a>
+				@endforeach
+			</section>
+			<section>
+				<h3>{{ $lang->filter_benefit }}</h3>
+				@foreach (['free' => $lang->benefit_free, 'sale' => $lang->benefit_sale, 'timesale' => $lang->benefit_timesale] as $bs_bk => $bs_bl)
+				<a class="b-ck {{ in_array($bs_bk, $lf->benefit, true) ? 'is-on' : '' }}" href="{{ ($bs_toggle)('benefit', $bs_bk) }}" rel="nofollow"><i aria-hidden="true"></i>{{ $bs_bl }}</a>
+				@endforeach
+			</section>
+		</aside>
+
+		<div class="b-list-main">
+			<div class="b-mflt">
+				<button type="button" class="b-chip" data-b-flt-open><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>{{ $lang->filter_title }}@if ($lf->active > 0) {{ $lf->active }}@endif</button>
+				@foreach ($fo->ship as $bs_sk => $bs_sn)
+				@if ($bs_sk !== 'normal')<a class="b-chip {{ in_array($bs_sk, $lf->ship, true) ? 'is-on' : '' }}" href="{{ ($bs_toggle)('ship', $bs_sk) }}" rel="nofollow">{{ $bs_sn }}</a>@endif
+				@endforeach
+				<a class="b-chip {{ in_array('free', $lf->benefit, true) ? 'is-on' : '' }}" href="{{ ($bs_toggle)('benefit', 'free') }}" rel="nofollow">{{ $lang->benefit_free }}</a>
+				<a class="b-chip {{ (int)$lf->rating === 4 ? 'is-on' : '' }}" href="{{ ($bs_url)(['rating' => (int)$lf->rating === 4 ? '' : 4, 'page' => '']) }}" rel="nofollow">{{ sprintf($lang->rating_over, 4) }}</a>
+			</div>
+			<div class="b-sortbar">
+				@foreach ($bs_sorts as $bs_key => $bs_label)
+				<a class="{{ $current_sort === $bs_key ? 'is-on' : '' }}" href="{{ ($bs_url)(['sort' => $bs_key === 'display' ? '' : $bs_key, 'page' => '']) }}" rel="nofollow">{{ $bs_label }}</a>
+				@endforeach
+			</div>
+			@if ($lf->active > 0)
+			<div class="b-applied">
+				@foreach ($lf->ship as $bs_x)<a class="b-chip is-soft" href="{{ ($bs_toggle)('ship', $bs_x) }}" rel="nofollow">{{ $fo->ship[$bs_x] ?? $bs_x }} ×</a>@endforeach
+				@foreach ($lf->sellers as $bs_x)<a class="b-chip is-soft" href="{{ ($bs_toggle)('sellers', $bs_x) }}" rel="nofollow">{{ $fo->sellers[$bs_x] ?? $bs_x }} ×</a>@endforeach
+				@foreach ($lf->brands as $bs_x)<a class="b-chip is-soft" href="{{ ($bs_toggle)('brands', $bs_x) }}" rel="nofollow">{{ $fo->brands[$bs_x] ?? $bs_x }} ×</a>@endforeach
+				@foreach ($lf->benefit as $bs_x)<a class="b-chip is-soft" href="{{ ($bs_toggle)('benefit', $bs_x) }}" rel="nofollow">{{ ['free' => $lang->benefit_free, 'sale' => $lang->benefit_sale, 'timesale' => $lang->benefit_timesale][$bs_x] ?? $bs_x }} ×</a>@endforeach
+				@if ($lf->rating)<a class="b-chip is-soft" href="{{ ($bs_url)(['rating' => '']) }}" rel="nofollow">{{ sprintf($lang->rating_over, $lf->rating) }} ×</a>@endif
+				@if ($lf->pmin !== '' || $lf->pmax !== '')<a class="b-chip is-soft" href="{{ ($bs_url)(['pmin' => '', 'pmax' => '']) }}" rel="nofollow">{{ $lf->pmin !== '' ? number_format((float)$lf->pmin) : '0' }} ~ {{ $lf->pmax !== '' ? number_format((float)$lf->pmax) : '' }} ×</a>@endif
+			</div>
+			@endif
+			@if ($bs_first_eta)
+			<div class="b-shipnote"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span><b>{{ $bs_first_eta->text }}</b> · {{ $bs_first_eta->left_text }}</span></div>
+			@endif
+
+			@if (!empty($search_shops))
+			<section class="b-shops">
+				@foreach ($search_shops as $bs_s)
+				<a class="b-shop" href="{{ $bs_s->url }}">
+					<span class="b-shop-logo" @if ($bs_s->logo !== '') style="background-image:url('{{ escape($bs_s->logo) }}')" @endif>@if ($bs_s->logo === ''){{ $bs_s->initial }}@endif</span>
+					<span><strong>{{ $bs_s->shop_name }}</strong>@if ($bs_s->intro !== '')<small>{{ $bs_s->intro }}</small>@endif</span>
+				</a>
+				@endforeach
+			</section>
+			@endif
+
+			@if (empty($items))
+			<p class="b-empty">{{ $lang->shop_no_items }}</p>
+			@else
+			<div class="b-grid">
+				@foreach ($items as $it)
+				@include('_card')
+				@endforeach
+			</div>
+			@php $bs_nav = Context::get('page_navigation'); @endphp
+			@if ($bs_nav && (int)$bs_nav->last_page > 1)
+			<nav class="b-paging">
+				@for ($bs_p = (int)$bs_nav->first_page; $bs_p <= (int)$bs_nav->last_page; $bs_p++)
+				@if ($bs_p === (int)$bs_nav->cur_page)<span class="is-on">{{ $bs_p }}</span>@else<a href="{{ ($bs_url)(['page' => $bs_p]) }}">{{ $bs_p }}</a>@endif
+				@endfor
+			</nav>
+			@endif
+			@endif
+
+			@if (!empty($recent_items))
+			<section class="b-sec">
+				<div class="b-sec-h"><h2>{{ $lang->recent_items }}</h2></div>
+				<div class="b-rail">
+					@foreach ($recent_items as $it)
+					@include('_card')
+					@endforeach
+				</div>
+			</section>
+			@endif
+		</div>
+	</div>
+</div>
+<script>
+(function () {
+	var box = document.getElementById('bFilters');
+	if (!box) return;
+	document.querySelectorAll('[data-b-flt-open]').forEach(function (b) { b.addEventListener('click', function () { box.classList.add('is-open'); document.body.style.overflow = 'hidden'; }); });
+	document.querySelectorAll('[data-b-flt-close]').forEach(function (b) { b.addEventListener('click', function () { box.classList.remove('is-open'); document.body.style.overflow = ''; }); });
+})();
+</script>

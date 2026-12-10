@@ -1,0 +1,407 @@
+@version(2)
+@load('./lang')
+@load('../../assets/baro.css')
+@load('css/layout.css')
+@load('js/layout.js')
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+
+@php
+$bl = $layout_info;
+$bl_scheme = in_array($bl->color_scheme ?? 'auto', ['auto', 'light', 'dark'], true) ? ($bl->color_scheme ?? 'auto') : 'auto';
+$bl_site = \Context::get('site_module_info');
+$bl_site_title = \Context::replaceUserLang((string)(\Context::getSiteTitle() ?: ''));
+$bl_logo_text = trim(\Context::replaceUserLang((string)($bl->logo_text ?? ''))) ?: $bl_site_title;
+$bl_logo_image = trim((string)($bl->logo_image ?? ''));
+$bl_logo_icon = trim((string)($bl->logo_icon ?? ''));
+$bl_logo_icon_show = ($bl->logo_icon_show ?? 'Y') !== 'N';
+$bl_brand = trim((string)($bl->brand_color ?? ''));
+if (strlen($bl_brand) !== 7 || $bl_brand[0] !== '#' || !ctype_xdigit(substr($bl_brand, 1))) { $bl_brand = ''; }
+$bl_show_manage = ($bl->show_shop_manage ?? 'N') === 'Y' && $is_logged && $logged_info->is_admin === 'Y';
+$bl_langs = [];
+if (($bl->show_lang ?? 'N') === 'Y')
+{
+	$bl_langs = Context::loadLangSelected() ?: [];
+	if (count($bl_langs) < 2) { $bl_langs = []; }
+}
+$bl_lang_now = Context::getLangType();
+
+$bl_shop_mid = trim((string)($bl->shop_mid ?? ''));
+if ($bl_shop_mid === '')
+{
+	foreach (ModuleModel::getMidList((object)['module' => 'commerce'], ['mid']) ?: [] as $bl_row)
+	{
+		$bl_shop_mid = (string)($bl_row->mid ?? '');
+		break;
+	}
+}
+$bl_has_shop = $bl_shop_mid !== '' && class_exists('\\Zittme\\Modules\\Commerce\\Models\\Cart');
+$bl_cart_count = $bl_has_shop ? count(\Zittme\Modules\Commerce\Models\Cart::rows()) : 0;
+$bl_mo_cart = in_array((string)($bl->mo_head_cart ?? ''), ['bell', 'none'], true) ? (string)$bl->mo_head_cart : '';
+$bl_bell_on = $bl_mo_cart === 'bell' && getModel('ncenterlite');
+$bl_bell_n = ($bl_bell_on && $is_logged) ? (int)getModel('ncenterlite')->_getNewCount() : 0;
+
+$bl_cats = [];
+if ($bl_has_shop)
+{
+	$bl_out = executeQuery('commerce.getCategoryList', (object)['is_active' => 'Y']);
+	if ($bl_out->toBool() && !empty($bl_out->data))
+	{
+		$bl_kids = [];
+		foreach (is_array($bl_out->data) ? $bl_out->data : [$bl_out->data] as $bl_row)
+		{
+			if (empty($bl_row->category_srl)) { continue; }
+			$bl_row->title = \Context::replaceUserLang((string)$bl_row->title);
+			$bl_kids[(int)$bl_row->parent_srl][] = $bl_row;
+		}
+		foreach ($bl_kids[0] ?? [] as $bl_top)
+		{
+			$bl_top->kids = $bl_kids[(int)$bl_top->category_srl] ?? [];
+			foreach ($bl_top->kids as $bl_sub)
+			{
+				$bl_sub->kids = $bl_kids[(int)$bl_sub->category_srl] ?? [];
+			}
+			$bl_cats[] = $bl_top;
+		}
+	}
+}
+
+$bl_is_seller = false;
+if ($is_logged && $bl_has_shop && class_exists('\\Zittme\\Modules\\Commerce\\Models\\Seller'))
+{
+	$bl_seller_row = \Zittme\Modules\Commerce\Models\Seller::getByMember((int)$logged_info->member_srl);
+	$bl_is_seller = $bl_seller_row && in_array($bl_seller_row->status ?? '', ['approved', 'suspended'], true);
+	if (!$bl_is_seller && class_exists('\\Zittme\\Modules\\Commerce\\Models\\SellerStaff') && method_exists('\\Zittme\\Modules\\Commerce\\Models\\SellerStaff', 'activeOf'))
+	{
+		$bl_is_seller = \Zittme\Modules\Commerce\Models\SellerStaff::activeOf((int)$logged_info->member_srl) !== null;
+	}
+}
+$bl_shop_config = ($bl_has_shop && class_exists('\\Zittme\\Modules\\Commerce\\Models\\Config')) ? \Zittme\Modules\Commerce\Models\Config::getConfig() : null;
+$bl_can_apply = $bl_shop_config && ($bl_shop_config->market_mode ?? 'single') === 'open' && ($bl_shop_config->market_apply ?? 'N') === 'Y';
+
+$bl_hot = array_values(array_filter(array_map('trim', explode(',', \Context::replaceUserLang((string)($bl->hot_keywords ?? ''))))));
+$bl_q = (string)\Context::get('q');
+$bl_act = (string)\Context::get('act');
+$bl_mid = (string)\Context::get('mid');
+$bl_tab = 'home';
+if ($bl_act === 'dispCommerceCart') { $bl_tab = 'cart'; }
+elseif (in_array($bl_act, ['dispCommerceMyOrders', 'dispCommerceOrderResult', 'dispMemberInfo', 'dispMemberLoginForm'], true)) { $bl_tab = 'my'; }
+elseif ($bl_q !== '' || \Context::get('v') === 'list') { $bl_tab = 'search'; }
+
+$bl_menu = array_values($gnb->list ?? []);
+$bl_foot_menu = array_values($footer_menu->list ?? []);
+
+$bl_footer = array_values(array_filter(array_map('trim', explode("\n", \Context::replaceUserLang((string)($bl->footer_info ?? ''))))));
+if (!count($bl_footer) && $bl_shop_config)
+{
+	$bl_biz = [];
+	foreach (['biz_name', 'biz_ceo', 'biz_number', 'biz_address', 'biz_tel'] as $bl_k)
+	{
+		$bl_val = trim(\Context::replaceUserLang((string)($bl_shop_config->$bl_k ?? '')));
+		if ($bl_val !== '') { $bl_biz[] = $bl_val; }
+	}
+	if (count($bl_biz)) { $bl_footer[] = implode(' · ', $bl_biz); }
+	$bl_note = trim(\Context::replaceUserLang((string)($bl_shop_config->biz_note ?? '')));
+	if ($bl_note !== '') { $bl_footer[] = $bl_note; }
+}
+$bl_notice = trim(\Context::replaceUserLang((string)($bl->footer_notice ?? '')));
+if ($bl_notice === '' && $bl_shop_config && ($bl_shop_config->market_mode ?? 'single') === 'open')
+{
+	$bl_notice = sprintf($lang->bl_notice, $bl_logo_text);
+}
+
+$bl_club_title = trim(\Context::replaceUserLang((string)($bl->club_title ?? '')));
+$bl_club = [];
+foreach (array_filter(array_map('trim', explode("\n", \Context::replaceUserLang((string)($bl->club_benefits ?? ''))))) as $bl_line)
+{
+	$bl_parts = array_map('trim', explode('|', $bl_line, 2));
+	$bl_club[] = ['t' => $bl_parts[0], 'd' => $bl_parts[1] ?? ''];
+}
+$bl_is_shop_home = $bl_has_shop && $bl_mid === $bl_shop_mid && $bl_act === '' && \Context::get('v') === null && $bl_q === '' && !\Context::get('category') && !\Context::get('item_srl');
+$bl_list_url = $bl_has_shop ? getUrl('', 'mid', $bl_shop_mid, 'v', 'list') : '#';
+@endphp
+
+<script>
+(function () {
+	var fixed = '{{ $bl_scheme }}';
+	var saved = null;
+	var forced = null;
+	try { forced = new URLSearchParams(location.search).get('mode'); } catch (e) {}
+	try { saved = localStorage.getItem('baro-theme'); } catch (e) {}
+	var theme = (forced === 'light' || forced === 'dark') ? forced : (fixed === 'auto'
+		? (saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))
+		: fixed);
+	document.documentElement.setAttribute('data-theme', theme);
+	var mark = function () {
+		if (!document.body) { return; }
+		document.body.classList.remove('color_scheme_light', 'color_scheme_dark');
+		document.body.classList.add('color_scheme_' + theme);
+	};
+	if (document.body) { mark(); } else { document.addEventListener('DOMContentLoaded', mark); }
+})();
+</script>
+
+@if ($bl_brand !== '')
+<style>
+html:root:root { --b-brand: {{ $bl_brand }}; --b-brand-ink: #fff; --b-brand-hover: color-mix(in srgb, {{ $bl_brand }} 82%, #000); --b-brand-text: color-mix(in srgb, {{ $bl_brand }} 85%, #000); --b-brand-text-hover: color-mix(in srgb, {{ $bl_brand }} 65%, #000); --b-brand-soft: color-mix(in srgb, {{ $bl_brand }} 12%, #fff); --b-brand-soft-ink: color-mix(in srgb, {{ $bl_brand }} 70%, #000); --b-brand-soft-hover: color-mix(in srgb, {{ $bl_brand }} 20%, #fff); }
+html[data-theme="dark"]:root:root { --b-brand-text: color-mix(in srgb, {{ $bl_brand }} 70%, #fff); --b-brand-text-hover: color-mix(in srgb, {{ $bl_brand }} 50%, #fff); --b-brand-soft: color-mix(in srgb, {{ $bl_brand }} 22%, #151820); --b-brand-soft-ink: color-mix(in srgb, {{ $bl_brand }} 55%, #fff); --b-brand-soft-hover: color-mix(in srgb, {{ $bl_brand }} 30%, #151820); }
+</style>
+@endif
+<div class="bl" data-scheme="{{ $bl_scheme }}">
+	<a class="bl-skip" href="#bl_content">{{ $lang->bl_skip }}</a>
+	<header class="bl-hd">
+		<div class="bl-wrap">
+			<div class="bl-util">
+				@if ($is_logged)
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberInfo') }}">{{ $logged_info->nick_name }}</a>
+				<a href="{{ getUrl('', 'act', 'dispMemberLogout') }}">{{ $lang->bl_logout }}</a>
+				@else
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberLoginForm') }}">{{ $lang->bl_login }}</a>
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberSignUpForm') }}">{{ $lang->bl_signup }}</a>
+				@endif
+				@if ($bl_is_seller)
+				<a href="{{ getUrl('', 'mid', '', 'act', 'dispCommerceSellerCenter') }}" target="_blank" rel="noopener">{{ $lang->bl_seller_center }}</a>
+				@elseif ($bl_can_apply)
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceSellerApply') }}">{{ $lang->bl_seller_apply }}</a>
+				@endif
+				@if ($is_logged && $logged_info->is_admin === 'Y')
+				<a href="{{ getUrl('', 'module', 'admin') }}" target="_blank" rel="noopener">{{ $lang->bl_admin }}</a>
+				@endif
+				@if ($bl_show_manage)
+				<a href="{{ getUrl('', 'module', '', 'mid', '', 'act', 'dispCommerceConsole', 'p', 'dashboard') }}" target="_blank" rel="noopener">{{ $lang->bl_shop_manage }}</a>
+				@endif
+				@if (count($bl_langs))
+				<div class="bl-lang" data-bl-lang>
+					<button type="button" class="bl-lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="{{ $lang->bl_lang }}">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg>
+						<span>{{ $bl_langs[$bl_lang_now] ?? strtoupper($bl_lang_now) }}</span>
+						<svg class="bl-lang-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+					</button>
+					<ul class="bl-lang-list" hidden>
+						@foreach ($bl_langs as $bl_lc => $bl_ln)
+						<li><a href="{{ getUrl('l', $bl_lc) }}" hreflang="{{ $bl_lc }}" class="{{ $bl_lc === $bl_lang_now ? 'is-on' : '' }}" @if ($bl_lc === $bl_lang_now) aria-current="true" @endif>{{ $bl_ln }}</a></li>
+						@endforeach
+					</ul>
+				</div>
+				@endif
+				@if ($bl_scheme === 'auto')
+				<button type="button" class="bl-mode" data-bl-mode aria-label="{{ $lang->bl_mode }}">
+					<svg class="is-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+					<svg class="is-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+					<span class="is-sun">{{ $lang->bl_mode_dark }}</span><span class="is-moon">{{ $lang->bl_mode_light }}</span>
+				</button>
+				@endif
+			</div>
+			<div class="bl-main">
+				<a class="bl-logo" href="{{ $bl_has_shop ? getUrl('', 'mid', $bl_shop_mid) : getUrl('') }}">
+					@if ($bl_logo_image !== '')
+					<img src="{{ $bl_logo_image }}" alt="{{ $bl_logo_text }}" />
+					@else
+					@if ($bl_logo_icon_show)<i aria-hidden="true">@if ($bl_logo_icon !== '')<img src="{{ $bl_logo_icon }}" alt="" />@else<svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 8-11h-6z"/></svg>@endif</i>@endif<span>{{ $bl_logo_text }}</span>
+					@endif
+				</a>
+				@if (count($bl_cats))
+				<button type="button" class="bl-catbtn" data-bl-mega aria-expanded="false" aria-controls="blMega">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>{{ $lang->bl_category }}
+				</button>
+				@endif
+				@if ($bl_has_shop)
+				<div class="bl-search" data-bl-search>
+					<form class="bl-srch" role="search" action="{{ getUrl('') }}" method="get">
+						<input type="hidden" name="mid" value="{{ $bl_shop_mid }}" />
+						<input type="hidden" name="v" value="list" />
+						<input type="search" name="q" value="{{ $bl_q }}" placeholder="{{ $lang->bl_search_ph }}" aria-label="{{ $lang->bl_search }}" autocomplete="off" />
+						<button type="submit" aria-label="{{ $lang->bl_search }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg></button>
+					</form>
+					@if (count($bl_hot))
+					<div class="bl-suggest" hidden>
+						<h4>{{ $lang->bl_popular_kw }}</h4>
+						<ol>
+							@foreach ($bl_hot as $bl_i => $bl_kw)
+							<li><a href="{{ getUrl('', 'mid', $bl_shop_mid, 'v', 'list', 'q', $bl_kw) }}"><b>{{ $bl_i + 1 }}</b>{{ $bl_kw }}</a></li>
+							@endforeach
+						</ol>
+					</div>
+					@endif
+				</div>
+				@endif
+				@if (trim((string)($bl->address_label ?? '')) !== '')
+				<a class="bl-addr" href="{{ $bl_has_shop ? getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceMyOrders') : '#' }}">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>
+					<span><small>{{ $lang->bl_address }}</small>{{ \Context::replaceUserLang((string)$bl->address_label) }}</span>
+				</a>
+				@endif
+				@if ($bl_has_shop)
+				<nav class="bl-icons {{ $bl_mo_cart ? 'is-mo-' . $bl_mo_cart : '' }}" aria-label="{{ $lang->bl_my }}">
+					<a href="{{ $is_logged ? getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceMyOrders') : getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberLoginForm') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>{{ $lang->bl_my }}</a>
+					<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceMyOrders') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6h11v10h-11zM13.5 9.5h4l3 3.2V16h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>{{ $lang->bl_orders }}</a>
+					<a class="bl-ic-cart" href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceCart') }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 11.2a1.5 1.5 0 0 0 1.5 1.3h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.1"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>{{ $lang->bl_cart }}@if ($bl_cart_count > 0)<em>{{ $bl_cart_count > 99 ? '99+' : $bl_cart_count }}</em>@endif</a>
+					@if ($bl_bell_on)<a class="bl-ic-bell" href="{{ $is_logged ? getUrl('', 'act', 'dispNcenterliteNotifyList') : getUrl('', 'act', 'dispMemberLoginForm') }}" aria-label="{{ $lang->bl_notify }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>{{ $lang->bl_notify }}@if ($bl_bell_n > 0)<em>{{ $bl_bell_n > 99 ? '99+' : $bl_bell_n }}</em>@endif</a>@endif
+				</nav>
+				@endif
+				<button type="button" class="bl-burger" data-bl-drawer-open aria-controls="blDrawer" aria-expanded="false" aria-label="{{ $lang->bl_menu }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+			</div>
+			@if (count($bl_menu))
+			<nav class="bl-nav" aria-label="{{ $lang->bl_menu }}">
+				@foreach ($bl_menu as $bl_m)
+				<a href="{{ $bl_m['href'] }}" class="{{ !empty($bl_m['selected']) ? 'is-on' : '' }} {{ (string)($bl_m['class'] ?? '') }}" @if (($bl_m['open_window'] ?? 'N') === 'Y') target="_blank" rel="noopener" @endif>{{ $bl_m['link'] }}</a>
+				@endforeach
+			</nav>
+			@endif
+		</div>
+		@if (count($bl_cats))
+		<div class="bl-mega" id="blMega" hidden>
+			<div class="bl-wrap bl-mega-in">
+				<ul class="bl-mega-l">
+					@foreach ($bl_cats as $bl_ci => $bl_c)
+					<li><a href="{{ getUrl('', 'mid', $bl_shop_mid, 'v', 'list', 'category', $bl_c->category_srl) }}" data-bl-cat="{{ $bl_ci }}" class="{{ $bl_ci === 0 ? 'is-on' : '' }}">{{ $bl_c->title }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>
+					@endforeach
+				</ul>
+				<div class="bl-mega-r">
+					@foreach ($bl_cats as $bl_ci => $bl_c)
+					<div class="bl-mega-p" data-bl-pane="{{ $bl_ci }}" @if ($bl_ci !== 0) hidden @endif>
+						<a class="bl-mega-all" href="{{ getUrl('', 'mid', $bl_shop_mid, 'v', 'list', 'category', $bl_c->category_srl) }}">{{ $bl_c->title }} {{ $lang->bl_view_all }} ›</a>
+						<div class="bl-mega-kids">
+							@foreach ($bl_c->kids as $bl_k)
+							<div class="bl-mega-grp">
+								<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'v', 'list', 'category', $bl_k->category_srl) }}">{{ $bl_k->title }}</a>
+								@if (count($bl_k->kids))
+								<ul class="bl-mega-gk">
+									@foreach ($bl_k->kids as $bl_g)
+									<li><a href="{{ getUrl('', 'mid', $bl_shop_mid, 'v', 'list', 'category', $bl_g->category_srl) }}">{{ $bl_g->title }}</a></li>
+									@endforeach
+								</ul>
+								@endif
+							</div>
+							@endforeach
+						</div>
+					</div>
+					@endforeach
+				</div>
+			</div>
+		</div>
+		@endif
+	</header>
+
+	<div class="bl-drawer" id="blDrawer" hidden>
+		<div class="bl-drawer-dim" data-bl-drawer-close></div>
+		<aside class="bl-drawer-panel" role="dialog" aria-modal="true" aria-label="{{ $lang->bl_menu }}">
+			<div class="bl-drawer-hd">
+				@if ($is_logged)
+				<b class="bl-drawer-who">{{ $logged_info->nick_name }}</b>
+				@else
+				<b class="bl-drawer-who">{{ $lang->bl_menu }}</b>
+				@endif
+				<button type="button" class="bl-drawer-x" data-bl-drawer-close aria-label="{{ $lang->bl_close }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+			</div>
+			@if ($is_logged)
+			<div class="bl-drawer-acts">
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberInfo') }}">{{ $lang->bl_my_info }}</a>
+				<a href="{{ getUrl('', 'act', 'dispMemberLogout') }}">{{ $lang->bl_logout }}</a>
+			</div>
+			@else
+			<div class="bl-drawer-acts">
+				<a class="is-pri" href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberLoginForm') }}">{{ $lang->bl_login }}</a>
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberSignUpForm') }}">{{ $lang->bl_signup }}</a>
+			</div>
+			@endif
+			<nav class="bl-drawer-list">
+				@if ($bl_has_shop)
+				<a href="{{ $is_logged ? getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceMyOrders') : getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberLoginForm') }}">{{ $lang->bl_my }}</a>
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceMyOrders') }}">{{ $lang->bl_orders }}</a>
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceCart') }}">{{ $lang->bl_cart }}</a>
+				@endif
+				@if ($bl_is_seller)
+				<a href="{{ getUrl('', 'mid', '', 'act', 'dispCommerceSellerCenter') }}" target="_blank" rel="noopener">{{ $lang->bl_seller_center }}</a>
+				@elseif ($bl_can_apply)
+				<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceSellerApply') }}">{{ $lang->bl_seller_apply }}</a>
+				@endif
+				@if ($is_logged && $logged_info->is_admin === 'Y')
+				<a href="{{ getUrl('', 'module', 'admin') }}" target="_blank" rel="noopener">{{ $lang->bl_admin }}</a>
+				@endif
+				@if ($bl_show_manage)
+				<a href="{{ getUrl('', 'module', '', 'mid', '', 'act', 'dispCommerceConsole', 'p', 'dashboard') }}" target="_blank" rel="noopener">{{ $lang->bl_shop_manage }}</a>
+				@endif
+			</nav>
+			@if (count($bl_menu))
+			<nav class="bl-drawer-list">
+				@foreach ($bl_menu as $bl_m)
+				<a href="{{ $bl_m['href'] }}" class="{{ !empty($bl_m['selected']) ? 'is-on' : '' }}" @if (($bl_m['open_window'] ?? 'N') === 'Y') target="_blank" rel="noopener" @endif>{{ $bl_m['link'] }}</a>
+				@endforeach
+			</nav>
+			@endif
+			@if ($bl_scheme === 'auto')
+			<div class="bl-drawer-foot">
+				<button type="button" class="bl-mode" data-bl-mode aria-label="{{ $lang->bl_mode }}">
+					<svg class="is-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+					<svg class="is-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+					<span class="is-sun">{{ $lang->bl_mode_dark }}</span><span class="is-moon">{{ $lang->bl_mode_light }}</span>
+				</button>
+			</div>
+			@endif
+		</aside>
+	</div>
+
+	<main id="bl_content" class="bl-body">
+		<div class="bl-wrap">
+			<div class="bl-content">{!! $content !!}</div>
+			@if ($bl_is_shop_home && $bl_club_title !== '')
+			<section class="bl-club">
+				<div class="bl-club-l">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>
+					<div><b>{{ $bl_club_title }}</b>@if (trim((string)($bl->club_text ?? '')) !== '')<span>{{ \Context::replaceUserLang((string)$bl->club_text) }}</span>@endif</div>
+				</div>
+				@if (count($bl_club))
+				<ul>
+					@foreach ($bl_club as $bl_cb)
+					<li><b>{{ $bl_cb['t'] }}</b>@if ($bl_cb['d'] !== '')<span>{{ $bl_cb['d'] }}</span>@endif</li>
+					@endforeach
+				</ul>
+				@endif
+				@if (trim((string)($bl->club_url ?? '')) !== '')
+				<a class="bl-club-btn" href="{{ $bl->club_url }}">{{ trim(\Context::replaceUserLang((string)($bl->club_button ?? ''))) ?: $bl_club_title }}</a>
+				@endif
+			</section>
+			@endif
+		</div>
+	</main>
+
+	<footer class="bl-ft">
+		<div class="bl-wrap">
+			@if (count($bl_foot_menu))
+			<nav class="bl-ft-menu">
+				@foreach ($bl_foot_menu as $bl_fm)
+				<a href="{{ $bl_fm['href'] }}">{{ $bl_fm['link'] }}</a>
+				@endforeach
+			</nav>
+			@endif
+			@foreach ($bl_footer as $bl_fl)
+			<p>{{ $bl_fl }}</p>
+			@endforeach
+			@if ($bl_notice !== '')
+			<p class="bl-ft-notice">{{ $bl_notice }}</p>
+			@endif
+			<p class="bl-ft-copy">&copy; {{ date('Y') }} {{ $bl_logo_text }}</p>
+			@if (count($bl_langs))
+			<div class="bl-ft-lang">
+				<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.1 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.1-3.6-8.5s1.2-6.2 3.6-8.5z"/></svg>
+				<select aria-label="{{ $lang->bl_lang }}" data-bl-lang-nav>
+					@foreach ($bl_langs as $bl_lc => $bl_ln)
+					<option value="{{ getUrl('l', $bl_lc) }}" @if ($bl_lc === $bl_lang_now) selected @endif>{{ $bl_ln }}</option>
+					@endforeach
+				</select>
+			</div>
+			@endif
+		</div>
+	</footer>
+
+	@if ($bl_has_shop)
+	<nav class="bl-tab" aria-label="{{ $lang->bl_menu }}">
+		<a href="{{ getUrl('', 'mid', $bl_shop_mid) }}" class="{{ $bl_tab === 'home' ? 'is-on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></svg>{{ $lang->bl_home }}</a>
+		<a href="{{ $bl_list_url }}" data-bl-mega-tab><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>{{ $lang->bl_category }}</a>
+		<a href="{{ $bl_list_url }}" data-bl-search-tab class="{{ $bl_tab === 'search' ? 'is-on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16.2 16.2 21 21"/></svg>{{ $lang->bl_search }}</a>
+		<a href="{{ $is_logged ? getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceMyOrders') : getUrl('', 'mid', $bl_shop_mid, 'act', 'dispMemberLoginForm') }}" class="{{ $bl_tab === 'my' ? 'is-on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>{{ $lang->bl_my }}</a>
+		<a href="{{ getUrl('', 'mid', $bl_shop_mid, 'act', 'dispCommerceCart') }}" class="{{ $bl_tab === 'cart' ? 'is-on' : '' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 11.2a1.5 1.5 0 0 0 1.5 1.3h8.6a1.5 1.5 0 0 0 1.5-1.2L20.5 8H6.1"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>{{ $lang->bl_cart }}@if ($bl_cart_count > 0)<em>{{ $bl_cart_count > 99 ? '99+' : $bl_cart_count }}</em>@endif</a>
+	</nav>
+	@endif
+</div>

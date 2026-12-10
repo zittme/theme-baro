@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<skin version="0.2">
+	<title xml:lang="ko">바로</title>
+	<title xml:lang="en">Baro</title>
+	<description xml:lang="ko">바로 테마의 예약 스킨입니다. 테마의 오픈마켓 앱의 톤으로 한 벌로 맞췄습니다.</description>
+	<description xml:lang="en">Reservation skin of the Baro theme.</description>
+	<version>1.0.0</version>
+	<date>2026-07-30</date>
+	<author email_address="zittme-contact@zzan.me" link="https://zitt.me">
+		<name xml:lang="ko">ZZAN Studio</name>
+		<name xml:lang="en">ZZAN Studio</name>
+	</author>
+	<responsive>true</responsive>
+</skin>
