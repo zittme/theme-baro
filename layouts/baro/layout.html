@@ -17,7 +17,12 @@ $bl_logo_icon = trim((string)($bl->logo_icon ?? ''));
 $bl_logo_icon_show = ($bl->logo_icon_show ?? 'Y') !== 'N';
 $bl_brand = trim((string)($bl->brand_color ?? ''));
 if (strlen($bl_brand) !== 7 || $bl_brand[0] !== '#' || !ctype_xdigit(substr($bl_brand, 1))) { $bl_brand = ''; }
-$bl_show_manage = ($bl->show_shop_manage ?? 'N') === 'Y' && $is_logged && $logged_info->is_admin === 'Y';
+$bl_manage_opt = (string)($bl->show_shop_manage ?? 'N');
+$bl_show_manage = in_array($bl_manage_opt, ['Y', 'S'], true) && $is_logged && $logged_info->is_admin === 'Y';
+if (!$bl_show_manage && $bl_manage_opt === 'S' && $is_logged && class_exists('\\Zittme\\Modules\\Commerce\\Models\\Staff') && method_exists('\\Zittme\\Modules\\Commerce\\Models\\Staff', 'current'))
+{
+	$bl_show_manage = \Zittme\Modules\Commerce\Models\Staff::current() !== null;
+}
 $bl_langs = [];
 if (($bl->show_lang ?? 'N') === 'Y')
 {

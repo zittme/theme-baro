@@ -12,8 +12,8 @@
 	<description xml:lang="vi">Giao diện chợ trực tuyến nhiều người bán mang cảm giác như ứng dụng mua sắm: ô tìm kiếm lớn, danh mục, huy hiệu giao nhanh, giao sáng sớm, giao trong ngày kèm ngày dự kiến nhận hàng, bộ lọc chi tiết, sản phẩm đã xem gần đây và cửa hàng mini của người bán, có thanh tab dưới cùng và chế độ tối.</description>
 	<description xml:lang="es">Un tema de marketplace con sensación de app de compras: gran barra de búsqueda y categorías, insignias de envío exprés, madrugada y mismo día con fecha estimada de llegada, filtros detallados, productos vistos recientemente y mini tiendas de vendedores, con barra de pestañas inferior y modo oscuro.</description>
 	<description xml:lang="zh-TW">讓多賣家開放市集看起來像購物 App 的主題：大型搜尋列與分類、快速到貨・凌晨到貨・當日到貨標章與預計到貨日、詳細篩選、最近瀏覽商品與賣家迷你商店，並支援底部分頁列與深色模式。</description>
-	<version>1.1.1</version>
-	<date>2026-12-10</date>
+	<version>1.1.2</version>
+	<date>2026-12-17</date>
 	<author email_address="zittme-contact@zzan.me" link="https://zitt.me">zittme</author>
 	<license>GPLv2</license>
 

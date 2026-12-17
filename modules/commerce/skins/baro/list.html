@@ -187,7 +187,11 @@ $bs_star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6
 				@endforeach
 			</div>
 			@php $bs_nav = Context::get('page_navigation'); @endphp
-			@if ($bs_nav && (int)$bs_nav->last_page > 1)
+			@if ($bs_nav && (int)$bs_nav->total_page > 1 && ($shop_config->list_paging ?? 'page') === 'more')
+			@if ((int)$bs_nav->cur_page < (int)$bs_nav->total_page)
+			<div class="b-loadmore"><a class="b-loadmore-btn" href="{{ ($bs_url)(['page' => (int)$bs_nav->cur_page + 1]) }}" data-b-more>{{ $lang->shop_load_more }}</a></div>
+			@endif
+			@elseif ($bs_nav && (int)$bs_nav->last_page > 1)
 			<nav class="b-paging">
 				@for ($bs_p = (int)$bs_nav->first_page; $bs_p <= (int)$bs_nav->last_page; $bs_p++)
 				@if ($bs_p === (int)$bs_nav->cur_page)<span class="is-on">{{ $bs_p }}</span>@else<a href="{{ ($bs_url)(['page' => $bs_p]) }}">{{ $bs_p }}</a>@endif
@@ -211,6 +215,23 @@ $bs_star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6
 </div>
 <script>
 (function () {
+	document.addEventListener('click', function (e) {
+		var btn = e.target.closest ? e.target.closest('[data-b-more]') : null;
+		if (!btn || !window.fetch || !window.DOMParser) return;
+		var grid = document.querySelector('.b-grid');
+		if (!grid) return;
+		e.preventDefault();
+		if (btn.classList.contains('is-busy')) return;
+		btn.classList.add('is-busy');
+		fetch(btn.href, { credentials: 'same-origin' }).then(function (r) { return r.text(); }).then(function (html) {
+			var doc = new DOMParser().parseFromString(html, 'text/html');
+			var next = doc.querySelector('.b-grid');
+			if (next) Array.prototype.slice.call(next.children).forEach(function (c) { grid.appendChild(document.importNode(c, true)); });
+			var more = doc.querySelector('[data-b-more]');
+			if (more && next) { btn.href = more.getAttribute('href'); btn.classList.remove('is-busy'); }
+			else btn.parentNode.remove();
+		}).catch(function () { window.location.href = btn.href; });
+	});
 	var box = document.getElementById('bFilters');
 	if (!box) return;
 	document.querySelectorAll('[data-b-flt-open]').forEach(function (b) { b.addEventListener('click', function () { box.classList.add('is-open'); document.body.style.overflow = 'hidden'; }); });

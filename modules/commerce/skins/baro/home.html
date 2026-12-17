@@ -45,7 +45,7 @@ $bh_lsrl = (int)($module_info->layout_srl ?? 0);
 if ($bh_lsrl === -1) { $bh_lsrl = (int)LayoutAdminModel::getInstance()->getSiteDefaultLayout('P'); }
 $bh_lay = $bh_lsrl > 0 ? LayoutModel::getInstance()->getLayout($bh_lsrl) : null;
 $bh_lay_vars = ($bh_lay && in_array((string)($bh_lay->layout ?? ''), ['baro', 'baro|@|baro'], true) && !empty($bh_lay->extra_var)) ? $bh_lay->extra_var : null;
-$bh_cat_icons_raw = $bh_lay_vars ? (string)($bh_lay_vars->cat_icons->value ?? '') : '';
+$bh_cat_icons_raw = $bh_lay_vars ? Context::replaceUserLang((string)($bh_lay_vars->cat_icons->value ?? '')) : '';
 $bh_hero_h = $bh_lay_vars ? (int)($bh_lay_vars->home_banner_height->value ?? 0) : 0;
 $bh_hero_h = in_array($bh_hero_h, [360, 440, 520], true) ? $bh_hero_h : 0;
 $bh_top_icon = [];
@@ -200,6 +200,18 @@ foreach ($bh_promos as $bh_pm)
 $bh_fx = (string)($bh_lv['home_banner_effect']->value ?? '') === 'slide' ? 'slide' : 'fade';
 $bh_iv = (int)trim((string)($bh_lv['home_banner_interval']->value ?? ''));
 $bh_iv = $bh_iv >= 2 && $bh_iv <= 30 ? $bh_iv : 5;
+$bh_motion = (string)($bh_lv['home_banner_motion']->value ?? '') === 'always';
+$bh_side_text = (string)($bh_lv['hero_side_text']->value ?? 'N') === 'Y';
+$bh_side_label = (string)($bh_lv['hero_side_label']->value ?? 'Y') !== 'N';
+$bh_promo_count = (string)($bh_lv['promo_item_count']->value ?? 'Y') !== 'N';
+$bh_side_meta = [];
+foreach ($bh_side as $bh_i => $bh_pm)
+{
+	$bh_meta = [];
+	if ($bh_pm->end_date) { $bh_meta[] = '~' . zdate($bh_pm->end_date, 'm.d'); }
+	if ($bh_promo_count) { $bh_meta[] = sprintf($lang->shop_item_count, $bh_pm->item_count); }
+	$bh_side_meta[$bh_i] = implode(' · ', $bh_meta);
+}
 
 $bh_hs_ok = class_exists('\Zittme\Modules\Commerce\Models\HomeSection');
 $bh_extra_n = $bh_lim_main === 999 ? 24 : $bh_lim_main;
@@ -213,7 +225,7 @@ $bh_best_title = $bh_best_txt[Context::getLangType()] ?? $bh_best_txt['en'];
 $bh_catsecs = [];
 if ($bh_hs_ok)
 {
-	foreach (preg_split('/\r\n|\r|\n/', (string)($bh_lv['home_cat_sections']->value ?? '')) as $bh_line)
+	foreach (preg_split('/\r\n|\r|\n/', Context::replaceUserLang((string)($bh_lv['home_cat_sections']->value ?? ''))) as $bh_line)
 	{
 		$bh_parts = explode('|', $bh_line, 2);
 		$bh_csrl = \Zittme\Modules\Commerce\Models\HomeSection::findCategory((string)$bh_parts[0]);
@@ -228,6 +240,40 @@ if ($bh_hs_ok)
 		];
 	}
 }
+
+$bh_thumb_sets = [$bh_daily, $bh_best, $recent_items ?? []];
+foreach ($bh_secs as $bh_s) { $bh_thumb_sets[] = $bh_s->items; }
+foreach ($bh_catsecs as $bh_cs) { $bh_thumb_sets[] = $bh_cs->items; }
+$bh_thumb_done = [];
+$bh_thumb_dir = 'files/cache/baro_thumb/';
+foreach ($bh_thumb_sets as $bh_set)
+{
+	foreach (is_array($bh_set) ? $bh_set : [] as $bh_ti)
+	{
+		$bh_src = (string)($bh_ti->thumb ?? '');
+		if ($bh_src === '' || strpos($bh_src, $bh_thumb_dir) !== false) { continue; }
+		if (isset($bh_thumb_done[$bh_src]))
+		{
+			if ($bh_thumb_done[$bh_src] !== '') { $bh_ti->thumb = $bh_thumb_done[$bh_src]; }
+			continue;
+		}
+		$bh_thumb_done[$bh_src] = '';
+		$bh_rel = preg_replace('#^(\./|' . preg_quote(RX_BASEURL, '#') . ')#', '', parse_url($bh_src, PHP_URL_PATH) ?: '');
+		if (!preg_match('#^files/[^?\#]+\.(jpe?g|png|webp)$#i', $bh_rel, $bh_m) || strpos($bh_rel, '..') !== false) { continue; }
+		if (preg_match('#^https?://#i', $bh_src) && strcasecmp((string)parse_url($bh_src, PHP_URL_HOST), (string)parse_url(Context::getRequestUri(), PHP_URL_HOST)) !== 0) { continue; }
+		$bh_abs = RX_BASEDIR . $bh_rel;
+		if (!is_file($bh_abs)) { continue; }
+		$bh_out = $bh_thumb_dir . md5($bh_rel . '@' . filemtime($bh_abs)) . '.' . strtolower($bh_m[1]);
+		if (!is_file(RX_BASEDIR . $bh_out))
+		{
+			$bh_size = @getimagesize($bh_abs);
+			if (!$bh_size || min($bh_size[0], $bh_size[1]) <= 720) { continue; }
+			if (!FileHandler::createImageFile($bh_abs, RX_BASEDIR . $bh_out, 600, 600, '', 'crop', 90)) { continue; }
+		}
+		$bh_thumb_done[$bh_src] = RX_BASEURL . $bh_out;
+		$bh_ti->thumb = $bh_thumb_done[$bh_src];
+	}
+}
 @endphp
 
 @if ($bh_mo_n !== 6)
@@ -237,7 +283,7 @@ if ($bh_hs_ok)
 	@if (count($home_banners) || count($bh_side))
 	<div class="b-hero {{ count($bh_side) ? '' : 'is-single' }}">
 		@if (count($home_banners))
-		<div class="b-hero-a {{ $bh_fx === 'slide' ? 'is-slide' : '' }}" id="bHero" data-b-interval="{{ $bh_iv }}" @if ($bh_hero_h) style="--b-hero-h:{{ $bh_hero_h }}px" @endif>
+		<div class="b-hero-a {{ $bh_fx === 'slide' ? 'is-slide' : '' }} {{ $bh_fx === 'slide' && $bh_motion ? 'is-motion' : '' }}" id="bHero" data-b-interval="{{ $bh_iv }}" @if ($bh_hero_h) style="--b-hero-h:{{ $bh_hero_h }}px" @endif>
 			@foreach ($home_banners as $bh_bi => $bh_bn)
 			@php $bh_bn = (array)$bh_bn; @endphp
 			<a class="b-hero-item {{ $bh_bi === 0 ? 'is-on' : '' }}" href="{{ !empty($bh_bn['url']) ? escape($bh_bn['url']) : $bh_list }}" style="{{ $bh_bn['bg_style'] ?? '' }}" @if (($bh_bn['target'] ?? 'self') === 'blank') target="_blank" rel="noopener" @endif>
@@ -257,9 +303,10 @@ if ($bh_hs_ok)
 			@foreach ($bh_side as $bh_i => $bh_pm)
 			@php $bh_pl = $bh_links[(int)$bh_pm->promo_srl]; @endphp
 			<a class="b-hero-side is-{{ $bh_i }} {{ isset($bh_side_bg[$bh_i]) ? 'has-bg' : '' }}" @if (isset($bh_side_bg[$bh_i])) style="{{ $bh_side_bg[$bh_i] }}" @endif href="{{ $bh_pl['url'] }}" @if ($bh_pl['blank']) target="_blank" rel="noopener" @endif>
-				<small>{{ $lang->shop_promotions }}</small>
+				@if ($bh_side_label)<small>{{ $lang->shop_promotions }}</small>@endif
 				<b>{{ $bh_pm->title }}</b>
-				<span>{{ $bh_pm->end_date ? '~' . zdate($bh_pm->end_date, 'm.d') . ' · ' : '' }}{{ sprintf($lang->shop_item_count, $bh_pm->item_count) }}</span>
+				@if ($bh_side_text && !empty($bh_pm->banner_data['text']))<span class="b-hero-side-text">{{ $bh_pm->banner_data['text'] }}</span>@endif
+				@if ($bh_side_meta[$bh_i] !== '')<span>{{ $bh_side_meta[$bh_i] }}</span>@endif
 			</a>
 			@endforeach
 		</div>
@@ -406,7 +453,7 @@ if ($bh_hs_ok)
 				<span class="{{ ($bh_pm->banner_data['shadow'] ?? 'Y') === 'N' ? 'no-shadow' : '' }}" style="color:{{ $bh_pm->banner_data['text_color'] ?? '#ffffff' }}">
 					<b>{{ $bh_pm->title }}</b>
 					@if (!empty($bh_pm->banner_data['text']))<small>{{ $bh_pm->banner_data['text'] }}</small>@endif
-					<small>{{ $bh_pm->start_date ? zdate($bh_pm->start_date, 'm.d') : '' }} ~ {{ $bh_pm->end_date ? zdate($bh_pm->end_date, 'm.d') : '' }} · {{ sprintf($lang->shop_item_count, $bh_pm->item_count) }}</small>
+					<small>{{ $bh_pm->start_date ? zdate($bh_pm->start_date, 'm.d') : '' }} ~ {{ $bh_pm->end_date ? zdate($bh_pm->end_date, 'm.d') : '' }}@if ($bh_promo_count) · {{ sprintf($lang->shop_item_count, $bh_pm->item_count) }}@endif</small>
 				</span>
 			</a>
 			@endforeach
@@ -482,17 +529,19 @@ if ($bh_hs_ok)
 		next.classList.add('is-in');
 		if (dir < 0) next.classList.add('is-from-left');
 		void next.offsetWidth;
-		wrap.classList.add('is-moving');
-		prev.classList.remove('is-on');
-		prev.classList.add('is-out');
-		if (dir < 0) prev.classList.add('is-to-right');
-		next.classList.remove('is-from-left', 'is-in');
-		next.classList.add('is-on');
 		setTimeout(function () {
-			prev.classList.remove('is-out', 'is-to-right');
-			wrap.classList.remove('is-moving');
-			busy = false;
-		}, 650);
+			wrap.classList.add('is-moving');
+			prev.classList.remove('is-on');
+			prev.classList.add('is-out');
+			if (dir < 0) prev.classList.add('is-to-right');
+			next.classList.remove('is-from-left', 'is-in');
+			next.classList.add('is-on');
+			setTimeout(function () {
+				prev.classList.remove('is-out', 'is-to-right');
+				wrap.classList.remove('is-moving');
+				busy = false;
+			}, 650);
+		}, 20);
 	}
 	function start() { clearInterval(timer); timer = setInterval(function () { if (!document.hidden) go(1); }, wait); }
 	start();

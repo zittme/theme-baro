@@ -83,10 +83,19 @@
 			<var name="show_shop_manage" type="select" default="N">
 				<title xml:lang="ko">쇼핑 관리 버튼</title>
 				<title xml:lang="en">Shop management button</title>
-				<description xml:lang="ko">관리자에게만 보이는 쇼핑 관리 콘솔 바로가기입니다.</description>
-				<description xml:lang="en">A shortcut to the shop console, visible to administrators only.</description>
-				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title></options>
-				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title></options>
+				<title xml:lang="ja">ショップ管理ボタン</title>
+				<title xml:lang="vi">Nút quản lý cửa hàng</title>
+				<title xml:lang="es">Botón de gestión de tienda</title>
+				<title xml:lang="zh-TW">商店管理按鈕</title>
+				<description xml:lang="ko">쇼핑 관리 콘솔 바로가기입니다. "관리자와 직원에게 표시"를 고르면 커머스 직원 관리에 등록된 부매니저·스탭에게도 보입니다.</description>
+				<description xml:lang="en">A shortcut to the shop console. "Show to admins and staff" also shows it to sub-managers and staff registered in commerce staff management.</description>
+				<description xml:lang="ja">ショップ管理コンソールへのショートカットです。「管理者とスタッフに表示」を選ぶと、コマースのスタッフ管理に登録されたサブマネージャー・スタッフにも表示されます。</description>
+				<description xml:lang="vi">Lối tắt tới bảng quản lý cửa hàng. Chọn "Hiện cho quản trị viên và nhân viên" để phó quản lý và nhân viên đã đăng ký trong quản lý nhân viên commerce cũng thấy.</description>
+				<description xml:lang="es">Acceso directo a la consola de la tienda. «Mostrar a administradores y personal» también lo muestra a subgerentes y personal registrados en la gestión de personal de commerce.</description>
+				<description xml:lang="zh-TW">商店管理主控台的捷徑。選擇「對管理員與員工顯示」時，商城員工管理中登記的副經理與員工也會看到。</description>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+				<options value="Y"><title xml:lang="ko">관리자에게 표시</title><title xml:lang="en">Show to admins</title><title xml:lang="ja">管理者に表示</title><title xml:lang="vi">Hiện cho quản trị viên</title><title xml:lang="es">Mostrar a administradores</title><title xml:lang="zh-TW">對管理員顯示</title></options>
+				<options value="S"><title xml:lang="ko">관리자와 직원에게 표시</title><title xml:lang="en">Show to admins and staff</title><title xml:lang="ja">管理者とスタッフに表示</title><title xml:lang="vi">Hiện cho quản trị viên và nhân viên</title><title xml:lang="es">Mostrar a administradores y personal</title><title xml:lang="zh-TW">對管理員與員工顯示</title></options>
 			</var>
 			<var name="show_lang" type="select" default="N">
 				<title xml:lang="ko">언어 변경 버튼</title>
@@ -235,6 +244,22 @@
 				<description xml:lang="es">Un número de 2 a 30. Vacío equivale a 5 segundos.</description>
 				<description xml:lang="zh-TW">填寫 2～30 的數字。留空為 5 秒。</description>
 			</var>
+			<var name="home_banner_motion" type="select" default="">
+				<title xml:lang="ko">기기의 동작 줄이기 설정</title>
+				<title xml:lang="en">Device reduce-motion setting</title>
+				<title xml:lang="ja">端末の「視差効果を減らす」設定</title>
+				<title xml:lang="vi">Cài đặt giảm chuyển động của thiết bị</title>
+				<title xml:lang="es">Ajuste de reducir movimiento del dispositivo</title>
+				<title xml:lang="zh-TW">裝置的減少動態效果設定</title>
+				<description xml:lang="ko">슬라이딩 효과일 때만 적용됩니다. 아이폰의 "동작 줄이기"처럼 기기에서 움직임을 줄이도록 해 두면 기본값에서는 배너가 밀리지 않고 바로 바뀝니다. "항상 슬라이딩"을 고르면 그런 기기에서도 옆으로 밀려 넘어갑니다.</description>
+				<description xml:lang="en">Applies to the slide effect only. When a device asks for less motion (such as iPhone "Reduce Motion"), the default switches banners instantly. "Always slide" keeps the sideways motion on such devices too.</description>
+				<description xml:lang="ja">スライド効果のときだけ適用されます。iPhoneの「視差効果を減らす」のように端末で動きを減らす設定がある場合、既定ではバナーがすぐ切り替わります。「常にスライド」を選ぶとその端末でも横に流れます。</description>
+				<description xml:lang="vi">Chỉ áp dụng cho hiệu ứng trượt. Khi thiết bị bật giảm chuyển động (như "Giảm chuyển động" trên iPhone), mặc định banner đổi ngay. Chọn "Luôn trượt" để vẫn trượt ngang trên các thiết bị đó.</description>
+				<description xml:lang="es">Solo se aplica al efecto deslizar. Si el dispositivo pide menos movimiento (como «Reducir movimiento» en iPhone), por defecto el banner cambia al instante. «Deslizar siempre» mantiene el deslizamiento también en esos dispositivos.</description>
+				<description xml:lang="zh-TW">僅在滑動效果時適用。裝置開啟減少動態效果（例如 iPhone 的「減少動態效果」）時，預設會直接切換橫幅。選擇「一律滑動」則在這類裝置上也會橫向滑動。</description>
+				<options value=""><title xml:lang="ko">기기 설정 따름 (기본)</title><title xml:lang="en">Follow device (default)</title><title xml:lang="ja">端末の設定に従う（既定）</title><title xml:lang="vi">Theo thiết bị (mặc định)</title><title xml:lang="es">Según el dispositivo (predeterminado)</title><title xml:lang="zh-TW">依裝置設定（預設）</title></options>
+				<options value="always"><title xml:lang="ko">항상 슬라이딩</title><title xml:lang="en">Always slide</title><title xml:lang="ja">常にスライド</title><title xml:lang="vi">Luôn trượt</title><title xml:lang="es">Deslizar siempre</title><title xml:lang="zh-TW">一律滑動</title></options>
+			</var>
 			<var name="cat_icons" type="textarea">
 				<title xml:lang="ko">카테고리 아이콘 직접 지정</title>
 				<title xml:lang="en">Custom category icons</title>
@@ -369,6 +394,54 @@
 				<description xml:lang="es">Los dos recuadros de promoción a la derecha del banner superior. Si se ocultan o no hay promociones, el banner principal ocupa todo el ancho. Una promoción con enlace directo abre esa dirección, así que los recuadros sirven también como anuncios (commerce 1.2.9 o posterior).</description>
 				<description xml:lang="zh-TW">最上方橫幅右側的兩格企劃展。隱藏或沒有企劃展時，主橫幅會佔滿整個寬度。企劃展設定快捷連結後點擊會前往該網址，也能當作橫幅廣告格使用（商城 1.2.9 以上）。</description>
 				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+			</var>
+			<var name="hero_side_text" type="select" default="N">
+				<title xml:lang="ko">기획전 칸 배너 문구</title>
+				<title xml:lang="en">Promotion tile banner text</title>
+				<title xml:lang="ja">特集枠のバナー文言</title>
+				<title xml:lang="vi">Dòng chữ banner trong ô khuyến mãi</title>
+				<title xml:lang="es">Texto del banner en los recuadros</title>
+				<title xml:lang="zh-TW">企劃展格橫幅文字</title>
+				<description xml:lang="ko">배너 옆 기획전 칸에 기획전 배너 설정의 문구(예: 지금 가입하세요.)를 제목 아래에 보여 줍니다.</description>
+				<description xml:lang="en">Shows the promotion's banner text (e.g. "Join now.") under the title in the tiles beside the banner.</description>
+				<description xml:lang="ja">バナー横の特集枠で、特集バナー設定の文言（例：今すぐ登録）をタイトルの下に表示します。</description>
+				<description xml:lang="vi">Hiện dòng chữ banner của khuyến mãi (vd: Đăng ký ngay.) dưới tiêu đề trong ô cạnh banner.</description>
+				<description xml:lang="es">Muestra el texto del banner de la promoción (p. ej. «Regístrate ya.») bajo el título en los recuadros junto al banner.</description>
+				<description xml:lang="zh-TW">在橫幅旁的企劃展格中，於標題下方顯示企劃展橫幅文字（例如：立即加入）。</description>
+				<options value="N"><title xml:lang="ko">숨김 (기본)</title><title xml:lang="en">Hide (default)</title><title xml:lang="ja">非表示（既定）</title><title xml:lang="vi">Ẩn (mặc định)</title><title xml:lang="es">Ocultar (predeterminado)</title><title xml:lang="zh-TW">隱藏（預設）</title></options>
+				<options value="Y"><title xml:lang="ko">표시</title><title xml:lang="en">Show</title><title xml:lang="ja">表示</title><title xml:lang="vi">Hiện</title><title xml:lang="es">Mostrar</title><title xml:lang="zh-TW">顯示</title></options>
+			</var>
+			<var name="hero_side_label" type="select" default="Y">
+				<title xml:lang="ko">기획전 칸 "기획전" 표기</title>
+				<title xml:lang="en">"Promotions" label in tiles</title>
+				<title xml:lang="ja">特集枠の「特集」表記</title>
+				<title xml:lang="vi">Nhãn "Khuyến mãi" trong ô</title>
+				<title xml:lang="es">Etiqueta «Promociones» en los recuadros</title>
+				<title xml:lang="zh-TW">企劃展格「企劃展」標示</title>
+				<description xml:lang="ko">배너 옆 기획전 칸 제목 위의 작은 "기획전" 글자입니다.</description>
+				<description xml:lang="en">The small "Promotions" text above the title in the tiles beside the banner.</description>
+				<description xml:lang="ja">バナー横の特集枠でタイトル上に出る小さな「特集」の文字です。</description>
+				<description xml:lang="vi">Chữ nhỏ "Khuyến mãi" phía trên tiêu đề trong ô cạnh banner.</description>
+				<description xml:lang="es">El texto pequeño «Promociones» sobre el título en los recuadros junto al banner.</description>
+				<description xml:lang="zh-TW">橫幅旁企劃展格標題上方的小字「企劃展」。</description>
+				<options value="Y"><title xml:lang="ko">표시 (기본)</title><title xml:lang="en">Show (default)</title><title xml:lang="ja">表示（既定）</title><title xml:lang="vi">Hiện (mặc định)</title><title xml:lang="es">Mostrar (predeterminado)</title><title xml:lang="zh-TW">顯示（預設）</title></options>
+				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
+			</var>
+			<var name="promo_item_count" type="select" default="Y">
+				<title xml:lang="ko">기획전 상품 개수 표기</title>
+				<title xml:lang="en">Promotion item count</title>
+				<title xml:lang="ja">特集の商品数表記</title>
+				<title xml:lang="vi">Số sản phẩm của khuyến mãi</title>
+				<title xml:lang="es">Número de productos de la promoción</title>
+				<title xml:lang="zh-TW">企劃展商品數量標示</title>
+				<description xml:lang="ko">배너 옆 기획전 칸과 홈 기획전 목록에 나오는 "상품 N개" 표기입니다. 기간 표기는 그대로 나옵니다.</description>
+				<description xml:lang="en">The "N items" text in the tiles beside the banner and in the home promotion list. The period stays.</description>
+				<description xml:lang="ja">バナー横の特集枠とホームの特集一覧に出る「商品N点」の表記です。期間の表記はそのまま出ます。</description>
+				<description xml:lang="vi">Dòng "N sản phẩm" trong ô cạnh banner và danh sách khuyến mãi ở trang chủ. Thời gian vẫn hiện.</description>
+				<description xml:lang="es">El texto «N productos» en los recuadros junto al banner y en la lista de promociones de inicio. El periodo se sigue mostrando.</description>
+				<description xml:lang="zh-TW">橫幅旁企劃展格與首頁企劃展列表中的「商品 N 件」標示。期間標示照常顯示。</description>
+				<options value="Y"><title xml:lang="ko">표시 (기본)</title><title xml:lang="en">Show (default)</title><title xml:lang="ja">表示（既定）</title><title xml:lang="vi">Hiện (mặc định)</title><title xml:lang="es">Mostrar (predeterminado)</title><title xml:lang="zh-TW">顯示（預設）</title></options>
 				<options value="N"><title xml:lang="ko">숨김</title><title xml:lang="en">Hide</title><title xml:lang="ja">非表示</title><title xml:lang="vi">Ẩn</title><title xml:lang="es">Ocultar</title><title xml:lang="zh-TW">隱藏</title></options>
 			</var>
 			<var name="home_best_review" type="select" default="N">
