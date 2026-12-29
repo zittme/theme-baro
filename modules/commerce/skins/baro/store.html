@@ -7,7 +7,14 @@
 	$st_size = in_array($store_design['image_size'] ?? 'M', ['S', 'M', 'L'], true) ? $store_design['image_size'] : 'M';
 	$st_color = (string)$store_color;
 	$st_sorts = ['display' => $lang->sc_sort_display, 'new' => $lang->sc_sort_new, 'popular' => $lang->sc_sort_popular, 'price_low' => $lang->sc_sort_price_low, 'price_high' => $lang->sc_sort_price_high];
+	$st_thumb_sets = $st_size === 'L' ? [] : [$store_items ?? []];
+	foreach ($st_size === 'L' ? [] : ($store_sections ?? []) as $st_ts)
+	{
+		$st_thumb_sets[] = $st_ts->items ?? [];
+		foreach ($st_ts->groups ?? [] as $st_tg) { $st_thumb_sets[] = $st_tg->items ?? []; }
+	}
 @endphp
+@include('_thumbs', ['bt_sets' => $st_thumb_sets])
 <div class="shp shp-store st-size-{{ strtolower($st_size) }}" style="--st-color: {{ $st_color }}">
 	@include('_storeframe_head')
 

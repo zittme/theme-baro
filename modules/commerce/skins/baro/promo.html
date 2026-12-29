@@ -1,6 +1,7 @@
 @version(2)
 @load('css/shop.css')
 @load('css/baro.css')
+@include('_thumbs', ['bt_sets' => [$items ?? []]])
 
 <div class="shp">
 	@include('_currency')

@@ -1,0 +1,35 @@
+@version(2)
+@php
+$bt_done = [];
+$bt_dir = 'files/cache/baro_thumb/';
+$bt_host = (string)parse_url(Context::getRequestUri(), PHP_URL_HOST);
+foreach (is_array($bt_sets ?? null) ? $bt_sets : [] as $bt_set)
+{
+	foreach (is_array($bt_set) ? $bt_set : [] as $bt_ti)
+	{
+		if (!is_object($bt_ti)) { continue; }
+		$bt_src = (string)($bt_ti->thumb ?? '');
+		if ($bt_src === '' || strpos($bt_src, $bt_dir) !== false) { continue; }
+		if (isset($bt_done[$bt_src]))
+		{
+			if ($bt_done[$bt_src] !== '') { $bt_ti->thumb = $bt_done[$bt_src]; }
+			continue;
+		}
+		$bt_done[$bt_src] = '';
+		$bt_rel = preg_replace('#^(\./|' . preg_quote(RX_BASEURL, '#') . ')#', '', parse_url($bt_src, PHP_URL_PATH) ?: '');
+		if (!preg_match('#^files/[^?\#]+\.(jpe?g|png|webp)$#i', $bt_rel, $bt_m) || strpos($bt_rel, '..') !== false) { continue; }
+		if (preg_match('#^https?://#i', $bt_src) && strcasecmp((string)parse_url($bt_src, PHP_URL_HOST), $bt_host) !== 0) { continue; }
+		$bt_abs = RX_BASEDIR . $bt_rel;
+		if (!is_file($bt_abs)) { continue; }
+		$bt_out = $bt_dir . md5($bt_rel . '@' . filemtime($bt_abs)) . '.' . strtolower($bt_m[1]);
+		if (!is_file(RX_BASEDIR . $bt_out))
+		{
+			$bt_size = @getimagesize($bt_abs);
+			if (!$bt_size || min($bt_size[0], $bt_size[1]) <= 720) { continue; }
+			if (!FileHandler::createImageFile($bt_abs, RX_BASEDIR . $bt_out, 600, 600, '', 'crop', 90)) { continue; }
+		}
+		$bt_done[$bt_src] = RX_BASEURL . $bt_out;
+		$bt_ti->thumb = $bt_done[$bt_src];
+	}
+}
+@endphp

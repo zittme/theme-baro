@@ -22,8 +22,22 @@ if (!empty($current_seller)) { $bs_title = $current_seller->shop_name; }
 $bs_seller_q = !empty($current_seller) ? $current_seller->seller_srl : '';
 $lf = $list_filters ?? (object)['ship' => [], 'sellers' => [], 'brands' => [], 'benefit' => [], 'rating' => 0, 'pmin' => '', 'pmax' => '', 'active' => 0];
 $fo = $filter_options ?? (object)['ship' => [], 'sellers' => [], 'brands' => []];
+$bs_cond_on = ($shop_config->item_condition ?? 'N') === 'Y';
+$bs_cond = $bs_cond_on ? (string)($lf->cond ?? Context::get('cond')) : '';
+if (!in_array($bs_cond, ['new', 'used'], true)) { $bs_cond = ''; }
+$bs_cond_local = $bs_cond !== '' && !isset($lf->cond);
+if ($bs_cond_local)
+{
+	$bs_cond_items = [];
+	foreach ($items ?? [] as $bs_ci)
+	{
+		if ((($bs_ci->item_condition ?? '') === 'used') === ($bs_cond === 'used')) { $bs_cond_items[] = $bs_ci; }
+	}
+	$items = $bs_cond_items;
+	$lf->active++;
+}
 $bs_base = ['mid' => $mid, 'v' => 'list', 'category' => $current_category ?: '', 'q' => $current_q, 'sort' => $current_sort === 'display' ? '' : $current_sort, 'f' => $bs_filter, 'seller' => $bs_seller_q,
-	'ship' => implode(',', $lf->ship), 'sellers' => implode(',', $lf->sellers), 'brands' => implode(',', $lf->brands), 'benefit' => implode(',', $lf->benefit), 'rating' => $lf->rating ?: '', 'pmin' => $lf->pmin, 'pmax' => $lf->pmax];
+	'ship' => implode(',', $lf->ship), 'sellers' => implode(',', $lf->sellers), 'brands' => implode(',', $lf->brands), 'benefit' => implode(',', $lf->benefit), 'rating' => $lf->rating ?: '', 'pmin' => $lf->pmin, 'pmax' => $lf->pmax, 'cond' => $bs_cond];
 $bs_url = function (array $change) use ($bs_base) {
 	$args = array_merge($bs_base, $change);
 	$flat = [''];
@@ -40,7 +54,17 @@ $bs_sorts = ['display' => $lang->shop_sort_display, 'popular' => $lang->shop_sor
 $bs_first_eta = null;
 foreach ($items ?? [] as $bs_it) { if (!empty($bs_it->eta) && $bs_it->eta->type !== 'normal' && $bs_it->eta->left > 0) { $bs_first_eta = $bs_it->eta; break; } }
 $bs_star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4L2.7 9.5l6.5-.7z"/></svg>';
+$bs_cond_opts = [];
+if ($bs_cond_on)
+{
+	foreach (['new' => $lang->item_condition_new, 'used' => $lang->item_condition_used] as $bs_ck => $bs_cl)
+	{
+		$bs_cond_opts[] = (object)['label' => $bs_cl, 'on' => $bs_cond === $bs_ck, 'url' => ($bs_url)(['cond' => $bs_cond === $bs_ck ? '' : $bs_ck, 'page' => ''])];
+	}
+}
+$bs_thumb_sets = [$items ?? [], $recent_items ?? []];
 @endphp
+@include('_thumbs', ['bt_sets' => $bs_thumb_sets])
 
 <div class="shp b-shp b-list">
 	<nav class="b-crumb">
@@ -54,7 +78,7 @@ $bs_star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6
 	<div class="b-list-top">
 		<h1>
 			@if ($current_q !== '')‘{{ $current_q }}’@else{{ $bs_title }}@endif
-			<small>{{ number_format(count($items ?? [])) }}@if (Context::get('page_navigation') && (int)Context::get('page_navigation')->total_count > count($items ?? [])) / {{ number_format((int)Context::get('page_navigation')->total_count) }}@endif</small>
+			<small>{{ number_format(count($items ?? [])) }}@if (!$bs_cond_local && Context::get('page_navigation') && (int)Context::get('page_navigation')->total_count > count($items ?? [])) / {{ number_format((int)Context::get('page_navigation')->total_count) }}@endif</small>
 		</h1>
 	</div>
 
@@ -75,7 +99,7 @@ $bs_star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6
 		<aside class="b-flt" id="bFilters" aria-label="{{ $lang->filter_title }}">
 			<div class="b-flt-h">
 				<b>{{ $lang->filter_title }}</b>
-				@if ($lf->active > 0)<a href="{{ ($bs_url)(['ship' => '', 'sellers' => '', 'brands' => '', 'benefit' => '', 'rating' => '', 'pmin' => '', 'pmax' => '', 'page' => '']) }}">{{ $lang->filter_reset }}</a>@endif
+				@if ($lf->active > 0)<a href="{{ ($bs_url)(['ship' => '', 'sellers' => '', 'brands' => '', 'benefit' => '', 'rating' => '', 'pmin' => '', 'pmax' => '', 'cond' => '', 'page' => '']) }}">{{ $lang->filter_reset }}</a>@endif
 				<button type="button" class="b-flt-close" data-b-flt-close aria-label="{{ $lang->cmd_close ?? 'close' }}">×</button>
 			</div>
 			@if (count($fo->ship))
@@ -94,6 +118,14 @@ $bs_star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6
 				<h3>{{ $lang->shop_category ?? '' }}</h3>
 				@foreach ($bs_tops as $bs_ct)
 				<a class="b-ck is-radio {{ $current_category === (int)$bs_ct->category_srl ? 'is-on' : '' }}" href="{{ ($bs_url)(['category' => $current_category === (int)$bs_ct->category_srl ? '' : $bs_ct->category_srl, 'page' => '']) }}"><i aria-hidden="true"></i>{{ $bs_ct->title }}</a>
+				@endforeach
+			</section>
+			@endif
+			@if ($bs_cond_on)
+			<section>
+				<h3>{{ $lang->item_condition }}</h3>
+				@foreach ($bs_cond_opts as $bs_co)
+				<a class="b-ck is-radio {{ $bs_co->on ? 'is-on' : '' }}" href="{{ $bs_co->url }}" rel="nofollow"><i aria-hidden="true"></i>{{ $bs_co->label }}</a>
 				@endforeach
 			</section>
 			@endif

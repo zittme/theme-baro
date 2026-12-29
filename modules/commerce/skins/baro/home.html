@@ -244,37 +244,8 @@ if ($bh_hs_ok)
 $bh_thumb_sets = [$bh_daily, $bh_best, $recent_items ?? []];
 foreach ($bh_secs as $bh_s) { $bh_thumb_sets[] = $bh_s->items; }
 foreach ($bh_catsecs as $bh_cs) { $bh_thumb_sets[] = $bh_cs->items; }
-$bh_thumb_done = [];
-$bh_thumb_dir = 'files/cache/baro_thumb/';
-foreach ($bh_thumb_sets as $bh_set)
-{
-	foreach (is_array($bh_set) ? $bh_set : [] as $bh_ti)
-	{
-		$bh_src = (string)($bh_ti->thumb ?? '');
-		if ($bh_src === '' || strpos($bh_src, $bh_thumb_dir) !== false) { continue; }
-		if (isset($bh_thumb_done[$bh_src]))
-		{
-			if ($bh_thumb_done[$bh_src] !== '') { $bh_ti->thumb = $bh_thumb_done[$bh_src]; }
-			continue;
-		}
-		$bh_thumb_done[$bh_src] = '';
-		$bh_rel = preg_replace('#^(\./|' . preg_quote(RX_BASEURL, '#') . ')#', '', parse_url($bh_src, PHP_URL_PATH) ?: '');
-		if (!preg_match('#^files/[^?\#]+\.(jpe?g|png|webp)$#i', $bh_rel, $bh_m) || strpos($bh_rel, '..') !== false) { continue; }
-		if (preg_match('#^https?://#i', $bh_src) && strcasecmp((string)parse_url($bh_src, PHP_URL_HOST), (string)parse_url(Context::getRequestUri(), PHP_URL_HOST)) !== 0) { continue; }
-		$bh_abs = RX_BASEDIR . $bh_rel;
-		if (!is_file($bh_abs)) { continue; }
-		$bh_out = $bh_thumb_dir . md5($bh_rel . '@' . filemtime($bh_abs)) . '.' . strtolower($bh_m[1]);
-		if (!is_file(RX_BASEDIR . $bh_out))
-		{
-			$bh_size = @getimagesize($bh_abs);
-			if (!$bh_size || min($bh_size[0], $bh_size[1]) <= 720) { continue; }
-			if (!FileHandler::createImageFile($bh_abs, RX_BASEDIR . $bh_out, 600, 600, '', 'crop', 90)) { continue; }
-		}
-		$bh_thumb_done[$bh_src] = RX_BASEURL . $bh_out;
-		$bh_ti->thumb = $bh_thumb_done[$bh_src];
-	}
-}
 @endphp
+@include('_thumbs', ['bt_sets' => $bh_thumb_sets])
 
 @if ($bh_mo_n !== 6)
 <style>{!! $bh_mo_css !!}</style>
